@@ -214,10 +214,7 @@ test('support links help with thinking about the situation', async ({ page }) =>
   await main.getByRole('button', { name: 'Tukea pohdintaan' }).click();
 
   const support = main.getByRole('region', { name: 'Tukea pohdintaan' });
-  await expect(support.getByRole('link', { name: /^Urataitojen itsearviointi/ })).toHaveAttribute(
-    'href',
-    '/urataidot/fi',
-  );
+  await expect(support.getByRole('link', { name: /^Urataidot-työkalu/ })).toHaveAttribute('href', '/urataidot/fi');
   await expect(support.getByRole('link', { name: /^Tietoa oman urasuunnittelun tueksi/ })).toHaveAttribute(
     'href',
     '/tietopalvelu/fi/tietoa-oman-uran-suunnittelun-tueksi',
