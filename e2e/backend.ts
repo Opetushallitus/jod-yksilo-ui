@@ -271,14 +271,25 @@ export class FakeBackend {
           })),
       );
     }
-    const samankaltaiset = /^\/api\/(?:tyomahdollisuudet|koulutusmahdollisuudet)\/([^/]+)\/samankaltaiset$/.exec(path);
+    // Like the backend: at most six of both types, the type of the source opportunity first, leaving out the source.
+    const samankaltaiset = /^\/api\/(tyomahdollisuudet|koulutusmahdollisuudet)\/([^/]+)\/samankaltaiset$/.exec(path);
     if (method === 'GET' && samankaltaiset) {
-      const tyyppi = query.get('tyyppi') ?? 'TYOMAHDOLLISUUS';
-      const items = tyyppi === 'TYOMAHDOLLISUUS' ? this.tyomahdollisuudet : this.koulutusmahdollisuudet;
-      return ok(
+      const [, lahde, id] = samankaltaiset;
+      const tyot = this.tyomahdollisuudet;
+      const koulutukset = this.koulutusmahdollisuudet;
+      const toDtos = (items: typeof tyot | typeof koulutukset) =>
         items
-          .filter((m) => m.dto.id !== samankaltaiset[1])
-          .map((m) => ({ id: m.dto.id, otsikko: m.dto.otsikko }) satisfies Schemas['SamankaltainenMahdollisuusDto']),
+          .filter((m) => m.dto.id !== id)
+          .slice(0, 6)
+          .map((m, i): Schemas['SamankaltainenMahdollisuusDto'] => ({
+            id: m.dto.id,
+            tyyppi: m.meta.tyyppi,
+            pisteet: 0.9 - i * 0.05,
+          }));
+      return ok(
+        lahde === 'tyomahdollisuudet'
+          ? [...toDtos(tyot), ...toDtos(koulutukset)]
+          : [...toDtos(koulutukset), ...toDtos(tyot)],
       );
     }
     // Opintopolku's public API, which the Vite server proxies; used for the open education offers.
