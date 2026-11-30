@@ -81,7 +81,11 @@ test('education opportunity shows the duration, competences and open education o
 test('similar opportunities link to each other', async ({ page, open }) => {
   await open(`koulutusmahdollisuus/${VARTIJAN_KOULUTUS}`);
   const main = page.getByRole('main');
+  const tabs = main.getByRole('tablist', { name: 'Samankaltaiset mahdollisuudet' });
 
+  // The opportunities of the same type as the source opportunity are shown first.
+  await expect(tabs.getByRole('tab', { name: 'Koulutusmahdollisuudet' })).toHaveAttribute('aria-selected', 'true');
+  await tabs.getByRole('tab', { name: 'Työmahdollisuudet' }).click();
   await main
     .getByRole('tabpanel', { name: 'Työmahdollisuudet' })
     .getByRole('link', { name: 'Huvipuistonjohtaja' })
