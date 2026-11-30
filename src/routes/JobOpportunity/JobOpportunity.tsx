@@ -222,23 +222,27 @@ const JobOpportunity = () => {
         </p>
       ),
     },
-    {
-      navTitle: t('job-opportunity.most-common-job-tasks.title'),
-      showDivider: false,
-      showAiInfoInTitle: true,
-      content: (
-        <ul className="ml-7 list-disc">
-          {tyomahdollisuusTehtavat.map((value: string, index: number) => (
-            <li
-              key={`${hashString(value)}-${index}`}
-              className="text-capitalize font-arial text-body-md text-primary-gray"
-            >
-              {value}
-            </li>
-          ))}
-        </ul>
-      ),
-    },
+    ...(tyomahdollisuus.aineisto !== 'AMMATTITIETO'
+      ? [
+          {
+            navTitle: t('job-opportunity.most-common-job-tasks.title'),
+            showDivider: false,
+            showAiInfoInTitle: true,
+            content: (
+              <ul className="ml-7 list-disc">
+                {tyomahdollisuusTehtavat.map((value: string, index: number) => (
+                  <li
+                    key={`${hashString(value)}-${index}`}
+                    className="text-capitalize font-arial text-body-md text-primary-gray"
+                  >
+                    {value}
+                  </li>
+                ))}
+              </ul>
+            ),
+          },
+        ]
+      : []),
     {
       navTitle: t('job-opportunity.competences.title'),
       showAiInfoInTitle: true,
