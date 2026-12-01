@@ -64,10 +64,24 @@ describe('sessionExpiredMiddleware', () => {
     storeHasActiveYksiloSessionMock.mockReturnValue(true);
 
     await sessionExpiredMiddleware.onResponse?.({
-      response: { status: 200, url: 'https://example.test/yksilo/api/foo' },
+      response: { status: 200, url: 'https://example.test/yksilo/api/foo', headers: new Headers() },
     } as never);
 
     expect(state.extendSession).toHaveBeenCalledOnce();
+  });
+
+  it('does not extend session on 2xx with a public Cache-Control', async () => {
+    storeHasActiveYksiloSessionMock.mockReturnValue(true);
+
+    await sessionExpiredMiddleware.onResponse?.({
+      response: {
+        status: 200,
+        url: 'https://example.test/yksilo/api/tyomahdollisuudet',
+        headers: new Headers({ 'Cache-Control': 'max-age=60, public, s-maxage=3600' }),
+      },
+    } as never);
+
+    expect(state.extendSession).not.toHaveBeenCalled();
   });
 
   it('does not extend session on 2xx when active session is missing', async () => {
@@ -103,7 +117,7 @@ describe('sessionExpiredMiddleware', () => {
       response: {
         status: 403,
         url: 'https://example.test/yksilo/api/profiili/tavoitteet',
-        json: async () => ({ errorCode: 'AUTHENTICATION_FAILURE' }),
+        clone: () => ({ json: async () => ({ errorCode: 'AUTHENTICATION_FAILURE' }) }),
       },
     } as never);
 
@@ -121,12 +135,30 @@ describe('sessionExpiredMiddleware', () => {
       response: {
         status: 403,
         url: 'https://example.test/yksilo/api/profiili/tavoitteet',
-        json: async () => ({ errorCode: 'FORBIDDEN' }),
+        clone: () => ({ json: async () => ({ errorCode: 'FORBIDDEN' }) }),
       },
     } as never);
 
     expect(state.expireSession).not.toHaveBeenCalled();
     expect(state.resetYksiloContextRequest).not.toHaveBeenCalled();
+    expect(unregisterCsrfMiddleware).not.toHaveBeenCalled();
+  });
+
+  it('does not throw nor expire session on 403 with a body that is not JSON', async () => {
+    storeHasActiveYksiloSessionMock.mockReturnValue(true);
+    const response = {
+      status: 403,
+      url: 'https://example.test/yksilo/api/profiili/tavoitteet',
+      clone: () => ({
+        json: async () => {
+          throw new SyntaxError('Unexpected token <');
+        },
+      }),
+    };
+
+    await expect(sessionExpiredMiddleware.onResponse?.({ response } as never)).resolves.toBe(response);
+
+    expect(state.expireSession).not.toHaveBeenCalled();
     expect(unregisterCsrfMiddleware).not.toHaveBeenCalled();
   });
 });

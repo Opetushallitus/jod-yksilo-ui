@@ -20,6 +20,19 @@ const getResponsePathname = (url: string) => {
   }
 };
 
+// CloudFront serves public responses from its cache and never forwards the session cookie with them
+const isPublicResponse = (response: Response) => /\bpublic\b/.test(response.headers.get('Cache-Control') ?? '');
+
+// Clone, because openapi-fetch still reads the body
+const readErrorCode = async (response: Response): Promise<unknown> => {
+  try {
+    const body: unknown = await response.clone().json();
+    return body && typeof body === 'object' && 'errorCode' in body ? body.errorCode : undefined;
+  } catch {
+    return undefined;
+  }
+};
+
 const isIgnored403 = (url: string) => {
   const pathname = getResponsePathname(url);
   return IGNORED_403_SUFFIXES.some((suffix) => pathname.endsWith(suffix));
@@ -34,14 +47,14 @@ export const sessionExpiredMiddleware: Middleware = {
       response.status >= 200 &&
       response.status < 300 &&
       !isSessionExpiredState(status) &&
-      storeHasActiveYksiloSession(state)
+      storeHasActiveYksiloSession(state) &&
+      !isPublicResponse(response)
     ) {
       await extendSession();
     }
 
     if (response.status === 403 && !isIgnored403(response.url)) {
-      const body = await response.json();
-      if (body.errorCode === 'AUTHENTICATION_FAILURE') {
+      if ((await readErrorCode(response)) === 'AUTHENTICATION_FAILURE') {
         useSessionManagerStore.getState().resetYksiloContextRequest();
         unregisterCsrfMiddleware();
         useToolStore.getState().reset();
