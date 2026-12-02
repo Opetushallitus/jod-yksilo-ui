@@ -42,6 +42,12 @@ vi.mock('@/stores/useSuosikitStore', () => ({
 
 import { sessionExpiredMiddleware } from './sessionExpired';
 
+const forbidden = (url: string, body: object | string) => {
+  const response = new Response(typeof body === 'string' ? body : JSON.stringify(body), { status: 403 });
+  Object.defineProperty(response, 'url', { value: url });
+  return response;
+};
+
 describe('sessionExpiredMiddleware', () => {
   beforeEach(() => {
     state.status = 'authenticated';
@@ -84,11 +90,9 @@ describe('sessionExpiredMiddleware', () => {
     storeHasActiveYksiloSessionMock.mockReturnValue(true);
 
     await sessionExpiredMiddleware.onResponse?.({
-      response: {
-        status: 403,
-        url: 'https://example.test/yksilo/api/profiili/yksilo?refresh=true',
-        clone: () => ({ json: async () => ({ errorCode: 'AUTHENTICATION_FAILURE' }) }),
-      },
+      response: forbidden('https://example.test/yksilo/api/profiili/yksilo?refresh=true', {
+        errorCode: 'AUTHENTICATION_FAILURE',
+      }),
     } as never);
 
     expect(state.expireSession).not.toHaveBeenCalled();
@@ -100,11 +104,9 @@ describe('sessionExpiredMiddleware', () => {
     storeHasActiveYksiloSessionMock.mockReturnValue(true);
 
     await sessionExpiredMiddleware.onResponse?.({
-      response: {
-        status: 403,
-        url: 'https://example.test/yksilo/api/profiili/tavoitteet',
-        json: async () => ({ errorCode: 'AUTHENTICATION_FAILURE' }),
-      },
+      response: forbidden('https://example.test/yksilo/api/profiili/tavoitteet', {
+        errorCode: 'AUTHENTICATION_FAILURE',
+      }),
     } as never);
 
     expect(state.resetYksiloContextRequest).toHaveBeenCalledOnce();
@@ -118,15 +120,37 @@ describe('sessionExpiredMiddleware', () => {
     storeHasActiveYksiloSessionMock.mockReturnValue(true);
 
     await sessionExpiredMiddleware.onResponse?.({
-      response: {
-        status: 403,
-        url: 'https://example.test/yksilo/api/profiili/tavoitteet',
-        json: async () => ({ errorCode: 'FORBIDDEN' }),
-      },
+      response: forbidden('https://example.test/yksilo/api/profiili/tavoitteet', {
+        errorCode: 'FORBIDDEN',
+      }),
     } as never);
 
     expect(state.expireSession).not.toHaveBeenCalled();
     expect(state.resetYksiloContextRequest).not.toHaveBeenCalled();
     expect(unregisterCsrfMiddleware).not.toHaveBeenCalled();
+  });
+
+  it('leaves the 403 error body readable for the caller', async () => {
+    storeHasActiveYksiloSessionMock.mockReturnValue(true);
+
+    const response = await sessionExpiredMiddleware.onResponse?.({
+      response: forbidden('https://example.test/yksilo/api/integraatiot/koski/koulutukset', {
+        errorCode: 'PERMISSION_REQUIRED',
+      }),
+    } as never);
+
+    await expect((response as Response).json()).resolves.toEqual({ errorCode: 'PERMISSION_REQUIRED' });
+    expect(state.expireSession).not.toHaveBeenCalled();
+  });
+
+  it.each(['<html>Request blocked</html>', ''])('passes on a 403 whose body is not JSON: %j', async (body) => {
+    storeHasActiveYksiloSessionMock.mockReturnValue(true);
+
+    const response = await sessionExpiredMiddleware.onResponse?.({
+      response: forbidden('https://example.test/yksilo/api/profiili/tavoitteet', body),
+    } as never);
+
+    await expect((response as Response).text()).resolves.toBe(body);
+    expect(state.expireSession).not.toHaveBeenCalled();
   });
 });
