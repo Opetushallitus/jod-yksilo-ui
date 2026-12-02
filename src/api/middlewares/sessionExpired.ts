@@ -10,7 +10,7 @@ import { useToolStore } from '@/stores/useToolStore';
 
 import { unregisterCsrfMiddleware } from './csrf';
 
-const IGNORED_403_SUFFIXES = ['/api/profiili/yksilo', '/api/integraatiot/koski/koulutukset'] as const;
+const IGNORED_403_SUFFIXES = ['/api/profiili/yksilo'] as const;
 
 const getResponsePathname = (url: string) => {
   try {
@@ -23,6 +23,16 @@ const getResponsePathname = (url: string) => {
 const isIgnored403 = (url: string) => {
   const pathname = getResponsePathname(url);
   return IGNORED_403_SUFFIXES.some((suffix) => pathname.endsWith(suffix));
+};
+
+/** Reads a clone, so the caller can still read the body; e.g. a WAF error page is not JSON. */
+const isAuthenticationFailure = async (response: Response) => {
+  try {
+    const body = await response.clone().json();
+    return body?.errorCode === 'AUTHENTICATION_FAILURE';
+  } catch {
+    return false;
+  }
 };
 
 export const sessionExpiredMiddleware: Middleware = {
@@ -39,15 +49,12 @@ export const sessionExpiredMiddleware: Middleware = {
       await extendSession();
     }
 
-    if (response.status === 403 && !isIgnored403(response.url)) {
-      const body = await response.json();
-      if (body.errorCode === 'AUTHENTICATION_FAILURE') {
-        useSessionManagerStore.getState().resetYksiloContextRequest();
-        unregisterCsrfMiddleware();
-        useToolStore.getState().reset();
-        useSuosikitStore.getState().reset();
-        await expireSession('server-403');
-      }
+    if (response.status === 403 && !isIgnored403(response.url) && (await isAuthenticationFailure(response))) {
+      useSessionManagerStore.getState().resetYksiloContextRequest();
+      unregisterCsrfMiddleware();
+      useToolStore.getState().reset();
+      useSuosikitStore.getState().reset();
+      await expireSession('server-403');
     }
 
     return response;

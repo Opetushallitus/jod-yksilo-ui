@@ -296,7 +296,7 @@ const ImportKoulutusSummaryModal = ({
         if (errorCode === 'WRONG_PERSON') {
           return t('education-history-import.summary-modal.wrong-person');
         }
-        if (errorCode === 'PERMISSION_REQUIRED') {
+        if (errorCode === 'PERMISSION_REQUIRED' || errorCode === 'AUTHORIZATION_REQUIRED') {
           return t('education-history-import.summary-modal.permission-missing');
         }
         return t('education-history-import.summary-modal.data-load-failed');
