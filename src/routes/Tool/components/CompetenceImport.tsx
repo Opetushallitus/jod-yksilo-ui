@@ -1,13 +1,11 @@
 import React from 'react';
 import toast from 'react-hot-toast/headless';
 import { useTranslation } from 'react-i18next';
-import { useLoaderData } from 'react-router';
+import { useLoaderData, useRevalidator } from 'react-router';
 import { useShallow } from 'zustand/shallow';
 
 import { Button } from '@jod/design-system';
 
-import { client } from '@/api/client';
-import { osaamiset as osaamisetService } from '@/api/osaamiset';
 import { components } from '@/api/schema';
 import { type FilterData, useInitializeFilters } from '@/hooks/useInitializeFilters';
 import { useModal } from '@/hooks/useModal';
@@ -21,7 +19,6 @@ import { useToolStore } from '@/stores/useToolStore';
 import { hasLocalizedText, removeDuplicatesByKey } from '@/utils';
 
 import type { ToolLoaderData } from '../loader';
-import { mergeUniqueValuesExcludingType } from '../utils';
 
 export const CompetenceImport = ({ onImportSuccess }: { onImportSuccess?: () => void }) => {
   const { t } = useTranslation();
@@ -36,6 +33,7 @@ export const CompetenceImport = ({ onImportSuccess }: { onImportSuccess?: () => 
   const {
     storeOsaamiset,
     storeKiinnostukset,
+    storeKuvaukset,
     setOsaamiset,
     setOsaamisetVapaateksti,
     setKiinnostukset,
@@ -43,10 +41,9 @@ export const CompetenceImport = ({ onImportSuccess }: { onImportSuccess?: () => 
     setKuvaukset,
   } = useToolStore(
     useShallow((state) => ({
-      kiinnostuksetVapaateksti: state.kiinnostuksetVapaateksti,
-      muutOsaamisetVapaateksti: state.osaamisetVapaateksti,
       storeOsaamiset: state.osaamiset,
       storeKiinnostukset: state.kiinnostukset,
+      storeKuvaukset: state.kuvaukset,
       setOsaamiset: state.setOsaamiset,
       setOsaamisetVapaateksti: state.setOsaamisetVapaateksti,
       setKiinnostukset: state.setKiinnostukset,
@@ -89,20 +86,6 @@ export const CompetenceImport = ({ onImportSuccess }: { onImportSuccess?: () => 
     ],
   );
 
-  const importKiinnostuksetFromProfile = React.useCallback(async () => {
-    globalThis._paq?.push(['trackEvent', 'yksilo.Kartoitustyökalut', 'Klikkaus', 'Profiilista tuonti']);
-    const { data } = await client.GET('/api/profiili/kiinnostukset/osaamiset');
-    const newKiinnostukset = (await osaamisetService.find(data?.kiinnostukset)).map((k) => ({
-      id: k.uri,
-      nimi: k.nimi,
-      kuvaus: k.kuvaus,
-      tyyppi: 'KIINNOSTUS' as OsaaminenLahdeTyyppi,
-    }));
-
-    setKiinnostukset(mergeUniqueValuesExcludingType(storeKiinnostukset, newKiinnostukset, 'KIINNOSTUS'));
-    setKiinnostuksetVapaateksti(data?.vapaateksti);
-  }, [setKiinnostukset, setKiinnostuksetVapaateksti, storeKiinnostukset]);
-
   const importKuvauksetFromProfile = React.useCallback(
     (
       mappedSelectedCompetences: {
@@ -137,7 +120,7 @@ export const CompetenceImport = ({ onImportSuccess }: { onImportSuccess?: () => 
     [],
   );
 
-  const onCompetenceImportConfirm = React.useCallback(async () => {
+  const onCompetenceImportConfirm = React.useCallback(() => {
     try {
       const selectedFilters: FiltersType = selectedFiltersRef.current ?? {
         TOIMENKUVA: [],
@@ -156,12 +139,18 @@ export const CompetenceImport = ({ onImportSuccess }: { onImportSuccess?: () => 
           })),
       );
 
-      setKuvaukset([
-        ...importKuvauksetFromProfile(mappedSelectedCompetences, 'TOIMENKUVA', toimenkuvat),
-        ...importKuvauksetFromProfile(mappedSelectedCompetences, 'KOULUTUS', koulutukset),
-        ...importKuvauksetFromProfile(mappedSelectedCompetences, 'TOIMINTO', toiminnot),
-        ...importKuvauksetFromProfile(mappedSelectedCompetences, 'MUU_OSAAMINEN', muutOsaamiset),
-      ]);
+      setKuvaukset(
+        removeDuplicatesByKey(
+          [
+            ...storeKuvaukset,
+            ...importKuvauksetFromProfile(mappedSelectedCompetences, 'TOIMENKUVA', toimenkuvat),
+            ...importKuvauksetFromProfile(mappedSelectedCompetences, 'KOULUTUS', koulutukset),
+            ...importKuvauksetFromProfile(mappedSelectedCompetences, 'TOIMINTO', toiminnot),
+            ...importKuvauksetFromProfile(mappedSelectedCompetences, 'MUU_OSAAMINEN', muutOsaamiset),
+          ],
+          (k) => k.id + k.tyyppi,
+        ),
+      );
 
       const importedInterests = kiinnostukset
         .filter((kiinnostus) =>
@@ -192,7 +181,7 @@ export const CompetenceImport = ({ onImportSuccess }: { onImportSuccess?: () => 
             kuvaus: skill.osaaminen.kuvaus,
             tyyppi: skill.lahde.tyyppi,
           })),
-        ...storeOsaamiset.filter((o) => o.tyyppi === 'KARTOITETTU'),
+        ...storeOsaamiset,
       ];
 
       // Count occurrences for each id
@@ -211,19 +200,22 @@ export const CompetenceImport = ({ onImportSuccess }: { onImportSuccess?: () => 
 
       setOsaamiset(filtered);
 
-      const hasMuutOsaamisetVapaateksti =
+      if (
         mappedSelectedCompetences.some((o) => o.tyyppi === 'MUU_OSAAMINEN' && o.id.length === 0) &&
-        hasLocalizedText(muutOsaamisetVapaateksti);
-      if (currentAndImportedSkills.some((o) => o.tyyppi === 'MUU_OSAAMINEN') || hasMuutOsaamisetVapaateksti) {
-        const { data } = await client.GET('/api/profiili/muu-osaaminen');
-        setOsaamisetVapaateksti(data?.vapaateksti);
+        hasLocalizedText(muutOsaamisetVapaateksti)
+      ) {
+        setOsaamisetVapaateksti(muutOsaamisetVapaateksti);
       }
 
-      const hasKiinnostuksetVapaateksti =
+      const importKiinnostuksetVapaateksti =
         mappedSelectedCompetences.some((o) => o.tyyppi === 'KIINNOSTUS' && o.id.length === 0) &&
         hasLocalizedText(kiinnostuksetVapaateksti);
-      if (importedInterests.length > 0 || hasKiinnostuksetVapaateksti) {
-        await importKiinnostuksetFromProfile();
+      if (importedInterests.length > 0 || importKiinnostuksetVapaateksti) {
+        globalThis._paq?.push(['trackEvent', 'yksilo.Kartoitustyökalut', 'Klikkaus', 'Profiilista tuonti']);
+        setKiinnostukset(removeDuplicatesByKey([...storeKiinnostukset, ...importedInterests], (k) => k.id));
+      }
+      if (importKiinnostuksetVapaateksti) {
+        setKiinnostuksetVapaateksti(kiinnostuksetVapaateksti);
       }
 
       toast.success(t('tool.my-own-data.competences.import.success-toast'));
@@ -232,7 +224,6 @@ export const CompetenceImport = ({ onImportSuccess }: { onImportSuccess?: () => 
       toast.error(t('tool.my-own-data.competences.import.failure-toast'));
     }
   }, [
-    importKiinnostuksetFromProfile,
     kiinnostukset,
     kiinnostuksetVapaateksti,
     muutOsaamisetVapaateksti,
@@ -240,8 +231,12 @@ export const CompetenceImport = ({ onImportSuccess }: { onImportSuccess?: () => 
     osaamiset,
     setOsaamiset,
     setOsaamisetVapaateksti,
+    setKiinnostukset,
+    setKiinnostuksetVapaateksti,
     setKuvaukset,
     storeOsaamiset,
+    storeKiinnostukset,
+    storeKuvaukset,
     t,
     importKuvauksetFromProfile,
     toimenkuvat,
@@ -288,17 +283,32 @@ export const CompetenceImport = ({ onImportSuccess }: { onImportSuccess?: () => 
     }
   }, [hasCompentencesToImport, onCompetenceImportConfirm, renderFilterContent, showDialog, t]);
 
+  // The dialog keeps the handlers it opened with, so it opens only after the loader has fetched the current profile
+  const revalidator = useRevalidator();
+  const openWhenRevalidated = React.useRef(false);
+  React.useEffect(() => {
+    if (openWhenRevalidated.current && revalidator.state === 'idle') {
+      openWhenRevalidated.current = false;
+      showImportDialog();
+    }
+  }, [revalidator.state, showImportDialog]);
+
+  const revalidateAndShowImportDialog = React.useCallback(() => {
+    openWhenRevalidated.current = true;
+    return revalidator.revalidate();
+  }, [revalidator]);
+
   return (
     <Button
       data-testid="competence-import-button"
       ariaHaspopup="dialog"
       className="w-fit"
       label={t('tool.my-own-data.competences.import.import-button')}
-      disabled={!isLoggedIn}
+      disabled={!isLoggedIn || revalidator.state === 'loading'}
       variant="gray"
       size="sm"
       onClick={() => {
-        guardedAction(showImportDialog)();
+        guardedAction(revalidateAndShowImportDialog)();
       }}
     />
   );

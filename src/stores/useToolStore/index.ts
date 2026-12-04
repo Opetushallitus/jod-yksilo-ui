@@ -29,6 +29,33 @@ import { getToimialaLuokitus, mapKoulutusCodesToLabels } from '@/utils/codes/cod
 const SUOSIKIT_PATH = '/api/profiili/suosikit';
 export const DEFAULT_PAINOTUS = 50;
 
+export const getEffectivePainotus = (
+  state: Pick<
+    ToolState,
+    | 'osaamiset'
+    | 'osaamisetVapaateksti'
+    | 'kuvaukset'
+    | 'kiinnostukset'
+    | 'kiinnostuksetVapaateksti'
+    | 'osaamisKiinnostusPainotus'
+  >,
+  lang: string,
+): { value: number; disabled: boolean } => {
+  const hasOsaamiset =
+    state.osaamiset.length > 0 || state.kuvaukset.length > 0 || !!state.osaamisetVapaateksti?.[lang]?.trim();
+  const hasKiinnostukset = state.kiinnostukset.length > 0 || !!state.kiinnostuksetVapaateksti?.[lang]?.trim();
+  if (!hasOsaamiset && !hasKiinnostukset) {
+    return { value: DEFAULT_PAINOTUS, disabled: true };
+  }
+  if (!hasOsaamiset) {
+    return { value: 100, disabled: true };
+  }
+  if (!hasKiinnostukset) {
+    return { value: 0, disabled: true };
+  }
+  return { value: state.osaamisKiinnostusPainotus, disabled: false };
+};
+
 let abortController = new AbortController();
 
 export const useToolStore = create<ToolState>()(
@@ -118,14 +145,8 @@ export const useToolStore = create<ToolState>()(
         set({ osaamisKiinnostusPainotus: state, shouldFetchData: true, settingsHaveChanged: true });
       },
       updateEhdotukset: async (lang: string, signal?: AbortSignal) => {
-        const {
-          osaamiset,
-          osaamisetVapaateksti,
-          kiinnostukset,
-          kiinnostuksetVapaateksti,
-          osaamisKiinnostusPainotus,
-          kuvaukset,
-        } = get();
+        const { osaamiset, osaamisetVapaateksti, kiinnostukset, kiinnostuksetVapaateksti, kuvaukset } = get();
+        const painotus = getEffectivePainotus(get(), lang).value;
 
         set({ ehdotuksetLoading: true });
         try {
@@ -133,10 +154,10 @@ export const useToolStore = create<ToolState>()(
             body: {
               osaamiset: osaamiset.map((item) => item.id),
               osaamisetVapaateksti: osaamisetVapaateksti?.[lang],
-              osaamisPainotus: (100 - osaamisKiinnostusPainotus) / 100,
+              osaamisPainotus: (100 - painotus) / 100,
               kiinnostukset: kiinnostukset.map((item) => item.id),
               kiinnostuksetVapaateksti: kiinnostuksetVapaateksti?.[lang],
-              kiinnostusPainotus: osaamisKiinnostusPainotus / 100,
+              kiinnostusPainotus: painotus / 100,
               escoListPainotus: 0.5,
               openTextPainotus: 0.5,
               kuvaukset: kuvaukset.map((k) => {

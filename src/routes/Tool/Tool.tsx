@@ -78,7 +78,7 @@ const ExploreOpportunities = () => {
 
   return (
     <>
-      <div className="not:lg:z-10 sticky -mx-1 bg-bg-gray px-1 lg:pt-4" style={{ top }}>
+      <div className="sticky z-10 -mx-1 bg-bg-gray px-1 lg:pt-4" style={{ top }}>
         <div className="flex h-9 items-center justify-end not-lg:mb-3 not-lg:w-full not-lg:bg-white not-lg:px-4 lg:justify-between lg:pb-4">
           {lg && (
             <h2

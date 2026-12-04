@@ -21,7 +21,10 @@ const titles = (page: Page) => opportunities(page).getByRole('heading', { level:
 
 /** On narrow screens the inputs and the results are on separate tabs. */
 const showTab = async (page: Page, name: 'Täytä ensin tietosi' | 'Sitten löydä mahdollisuutesi') => {
-  const tab = page.getByRole('main').getByRole('tab', { name });
+  const main = page.getByRole('main');
+  const tab = main.getByRole('tab', { name });
+  // isVisible() does not wait, so first wait until the page shows the tab or, on wide screens, the heading
+  await expect(tab.or(main.getByRole('heading', { name })).first()).toBeVisible();
   if (await tab.isVisible()) {
     await tab.click();
   }
@@ -282,6 +285,72 @@ test.describe('signed in', () => {
     });
     // The imported work history matches all competences of Eläintenhoitaja, but not the interest.
     await expect(opportunities(page).filter({ hasText: 'Eläintenhoitaja' })).toContainText('50%Sopivuus');
+  });
+
+  test('importing again from the profile adds to the earlier import', async ({ page, open, backend }) => {
+    await open('tyokalu');
+    const main = page.getByRole('main');
+    const dialog = page.getByRole('dialog', { name: 'Tietojen tuonti profiilista' });
+    await main.getByRole('button', { name: 'Tuo osaamisprofiilista' }).click();
+    const importOnly = async (uncheck: string) => {
+      await main.getByRole('button', { name: 'Tuo tietoja profiilista' }).click();
+      await dialog.getByRole('checkbox', { name: uncheck }).uncheck();
+      await dialog.getByRole('button', { name: 'Tuo' }).click();
+      await expect(dialog).toBeHidden();
+    };
+
+    await importOnly('Kiinnostukseni');
+    await importOnly('Työpaikat');
+
+    await updateOpportunities(page);
+    expect(backend.ehdotusRequests.at(-1)).toMatchObject({
+      osaamiset: expect.arrayContaining(workHistory[0].toimenkuvat[0].osaamiset),
+      kiinnostukset: [PELISAANNOT],
+    });
+  });
+
+  test('importing uses the current profile and keeps removed free text removed', async ({ page, open, backend }) => {
+    await open('tyokalu');
+    const main = page.getByRole('main');
+    const dialog = page.getByRole('dialog', { name: 'Tietojen tuonti profiilista' });
+    await main.getByRole('button', { name: 'Tuo osaamisprofiilista' }).click();
+    backend.muuOsaaminen = { muuOsaaminen: [HUVIPUISTO], vapaateksti: { fi: 'Osaan korjata polkupyöriä.' } };
+    await main.getByRole('button', { name: 'Tuo tietoja profiilista' }).click();
+    await dialog.getByRole('button', { name: 'Tuo' }).click();
+    await expect(dialog).toBeHidden();
+
+    await page.getByTestId('osaamiset-vapaateksti').getByRole('button').click();
+    await main.getByRole('button', { name: 'Tuo tietoja profiilista' }).click();
+    await dialog.getByRole('checkbox', { name: 'Muu osaaminen' }).uncheck();
+    await dialog.getByRole('button', { name: 'Tuo' }).click();
+    await expect(dialog).toBeHidden();
+
+    await updateOpportunities(page);
+    expect(backend.ehdotusRequests.at(-1)).toMatchObject({ osaamiset: expect.arrayContaining([HUVIPUISTO]) });
+    expect(backend.ehdotusRequests.at(-1)?.osaamisetVapaateksti).toBeUndefined();
+  });
+
+  test('opening the import does not apply settings that were not applied yet', async ({ page, open, backend }) => {
+    await open('tyokalu');
+    // A page with no work opportunities once made the loader refetch the suggestions
+    await adjustSettings(page, async (settings) => {
+      await settings.getByRole('checkbox', { name: /^Työmahdollisuudet/ }).click();
+      await expand(settings, 'Ylätason ammattiryhmä');
+      await settings.getByRole('checkbox', { name: 'Johtajat' }).click();
+      await expand(settings, 'Sijainti');
+      await settings.getByRole('checkbox', { name: 'Uusimaa' }).click();
+    });
+    await expect(titles(page)).toHaveCount(0);
+    await addCompetence(page, 'puisto', 'valvoa huvipuiston turvallisuutta');
+    const requests = backend.ehdotusRequests.length;
+
+    const main = page.getByRole('main');
+    await main.getByRole('button', { name: 'Tuo osaamisprofiilista' }).click();
+    await main.getByRole('button', { name: 'Tuo tietoja profiilista' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Tietojen tuonti profiilista' });
+    await expect(dialog.getByRole('button', { name: 'Tuo' })).toBeVisible();
+
+    expect(backend.ehdotusRequests).toHaveLength(requests);
   });
 
   test('user exports the competences found in the tool to the profile', async ({ page, open, backend }) => {
