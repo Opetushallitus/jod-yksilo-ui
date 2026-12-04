@@ -319,7 +319,9 @@ const OpportunityCardHeader = ({
   from?: 'tool' | 'favorite' | 'path' | 'goal' | 'search';
   rateId?: string;
 }) => {
-  const TitleTag = headingLevel || 'span';
+  // The title is the heading of the card. Without an explicit level it has been shown inline, so keep it inline.
+  const TitleTag = headingLevel ?? 'h3';
+  const titleDisplayClassName = headingLevel ? '' : 'inline';
   const { sm } = useMediaQueries();
 
   const bgColorClassName = mahdollisuusTyyppi === 'KOULUTUSMAHDOLLISUUS' ? 'bg-primary-2-dark' : 'bg-primary-4-dark-2';
@@ -346,7 +348,7 @@ const OpportunityCardHeader = ({
           className="order-2 focus-visible:outline-none"
         >
           <TitleTag
-            className={`text-card-heading-mobile hyphens-auto sm:text-card-heading ${textColorClassName} pb-2 hover:underline`}
+            className={`text-card-heading-mobile hyphens-auto sm:text-card-heading ${textColorClassName} ${titleDisplayClassName} pb-2 hover:underline`}
             data-testid="opportunity-card-title"
           >
             {name}
@@ -354,7 +356,7 @@ const OpportunityCardHeader = ({
         </NavLink>
       ) : (
         <TitleTag
-          className={`pb-2 text-card-heading-mobile hyphens-auto sm:text-card-heading ${textColorClassName}`}
+          className={`pb-2 text-card-heading-mobile hyphens-auto sm:text-card-heading ${textColorClassName} ${titleDisplayClassName}`}
           data-testid="opportunity-card-title"
         >
           {name}
@@ -365,7 +367,7 @@ const OpportunityCardHeader = ({
 
   if (!sm) {
     return (
-      <h3 className="flex flex-col gap-2">
+      <div className="flex flex-col gap-2">
         <div className="flex flex-row gap-3">
           <div
             className={`flex aspect-square size-7 items-center justify-center rounded-full text-white ${bgColorClassName} print:hidden`}
@@ -379,11 +381,11 @@ const OpportunityCardHeader = ({
           </div>
         </div>
         <div>{titleContent}</div>
-      </h3>
+      </div>
     );
   }
   return (
-    <h3 className="flex flex-row">
+    <div className="flex flex-row">
       <div
         className={`flex aspect-square size-8 items-center justify-center rounded-full text-white ${bgColorClassName} print:hidden`}
         aria-hidden
@@ -394,7 +396,7 @@ const OpportunityCardHeader = ({
         <OpportunityType mahdollisuusAlityyppi={mahdollisuusAlityyppi} />
         {titleContent}
       </div>
-    </h3>
+    </div>
   );
 };
 
