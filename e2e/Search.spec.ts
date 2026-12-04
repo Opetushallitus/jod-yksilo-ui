@@ -3,7 +3,12 @@ import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 
 const results = (page: Page) =>
-  page.getByRole('main').getByRole('list').first().getByRole('heading', { level: 3 }).getByRole('link');
+  page
+    .getByRole('main')
+    .getByRole('list')
+    .first()
+    .getByRole('link')
+    .filter({ has: page.getByRole('heading', { level: 3 }) });
 
 /** The search filters are in a sidebar, or behind a button on narrow screens. */
 const toggleFilter = async (page: Page, isMobile: boolean, name: string) => {

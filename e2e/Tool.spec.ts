@@ -17,7 +17,10 @@ const opportunities = (page: Page) =>
     .filter({ has: page.getByRole('button', { name: 'Tallenna suosikiksi' }) });
 
 /** Titles of the listed opportunities, in the order they are shown. */
-const titles = (page: Page) => opportunities(page).getByRole('heading', { level: 3 }).getByRole('link');
+const titles = (page: Page) =>
+  opportunities(page)
+    .getByRole('link')
+    .filter({ has: page.getByRole('heading', { level: 3 }) });
 
 /** On narrow screens the inputs and the results are on separate tabs. */
 const showTab = async (page: Page, name: 'Täytä ensin tietosi' | 'Sitten löydä mahdollisuutesi') => {
