@@ -46,8 +46,8 @@ export default (async ({ request, context }): Promise<ToolLoaderData> => {
 
   const languageHasChanged = state.previousEhdotusUpdateLang !== i18n.language;
 
-  // Load tyomahdollisuudet and ehdotukset if they are not already loaded
-  if (state.tyomahdollisuudet.length === 0 || languageHasChanged) {
+  // Not tyomahdollisuudet: the import reruns this loader, and a filtered page can have none of them
+  if (Object.keys(state.mahdollisuusEhdotukset).length === 0 || languageHasChanged) {
     //We don't need to await this
     void state.updateEhdotuksetAndTyomahdollisuudet(hasSession, languageHasChanged);
   }
@@ -59,7 +59,9 @@ export default (async ({ request, context }): Promise<ToolLoaderData> => {
       getCompetenceData(request, context),
       getKiinnostukset(request),
     ]);
-    state.setSuosikit(suosikitResponse.data ?? []);
+    if (suosikitResponse.data) {
+      state.setSuosikit(suosikitResponse.data);
+    }
 
     return { kiinnostukset, filters: {}, kiinnostuksetVapaateksti, ...competenceLoaderData };
   } else {
