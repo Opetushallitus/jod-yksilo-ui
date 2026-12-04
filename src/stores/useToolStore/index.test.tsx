@@ -306,6 +306,56 @@ describe('useToolStore', () => {
       expect(shouldFetchData).toBe(false);
     });
 
+    it('should give the full weight to the only side with input', async () => {
+      const { getState } = useToolStore;
+      mocks.POST.mockResolvedValue({ data: [] });
+      getState().setKiinnostuksetVapaateksti(mockKiinnostuksetVapaateksti);
+      getState().setOsaamisKiinnostusPainotus(0);
+
+      await getState().updateEhdotukset('fi');
+
+      expect(mocks.POST).toHaveBeenCalledWith(
+        '/api/ehdotus/mahdollisuudet',
+        expect.objectContaining({
+          body: expect.objectContaining({ osaamisPainotus: 0, kiinnostusPainotus: 1 }),
+        }),
+      );
+    });
+
+    it('should count imported descriptions as competences', async () => {
+      const { getState } = useToolStore;
+      mocks.POST.mockResolvedValue({ data: [] });
+      getState().setKiinnostukset(mockKiinnostukset);
+      getState().setKuvaukset([{ tyyppi: 'TOIMENKUVA', id: '1', teksti: { fi: 'Hoidin eläimiä.' } }]);
+      getState().setOsaamisKiinnostusPainotus(0);
+
+      await getState().updateEhdotukset('fi');
+
+      expect(mocks.POST).toHaveBeenCalledWith(
+        '/api/ehdotus/mahdollisuudet',
+        expect.objectContaining({
+          body: expect.objectContaining({ osaamisPainotus: 1, kiinnostusPainotus: 0 }),
+        }),
+      );
+    });
+
+    it('should treat free text missing in the language as no input', async () => {
+      const { getState } = useToolStore;
+      mocks.POST.mockResolvedValue({ data: [] });
+      getState().setOsaamiset(mockOsaamiset);
+      getState().setKiinnostuksetVapaateksti({ fi: mockKiinnostuksetVapaateksti.fi });
+      getState().setOsaamisKiinnostusPainotus(100);
+
+      await getState().updateEhdotukset('sv');
+
+      expect(mocks.POST).toHaveBeenCalledWith(
+        '/api/ehdotus/mahdollisuudet',
+        expect.objectContaining({
+          body: expect.objectContaining({ osaamisPainotus: 1, kiinnostusPainotus: 0 }),
+        }),
+      );
+    });
+
     it('should handle abortsignal gracefully', async () => {
       const { getState, setState } = useToolStore;
       setState({ ehdotuksetLoading: false });
