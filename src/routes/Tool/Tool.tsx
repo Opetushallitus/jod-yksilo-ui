@@ -73,12 +73,12 @@ const ExploreOpportunities = () => {
   }, [getTotalFilterCount, t]);
 
   const statusText = isLoading ? t('tool.updating') : t('tool.opportunities-loaded', { count: totalItems });
-  const { permanentNotesHeight } = useNoteStack();
-  const top = `${(lg ? 68 : 120) + permanentNotesHeight}px`;
+  const { permanentNotesHeight, isCollapsed } = useNoteStack();
+  const top = `${(lg ? 68 : 120) + (isCollapsed ? 0 : 36) + permanentNotesHeight}px`;
 
   return (
     <>
-      <div className="sticky z-10 -mx-1 bg-bg-gray px-1 lg:pt-4" style={{ top }}>
+      <div className="sticky z-10 -mx-1 bg-bg-gray px-1 transition-[top] duration-300 lg:pt-4" style={{ top }}>
         <div className="flex h-9 items-center justify-end not-lg:mb-3 not-lg:w-full not-lg:bg-white not-lg:px-4 lg:justify-between lg:pb-4">
           {lg && (
             <h2
@@ -479,8 +479,9 @@ const Tool = () => {
     [tabs],
   );
 
-  const { permanentNotesHeight } = useNoteStack();
-  const top = `${(lg ? 68 : 66) + permanentNotesHeight}px`;
+  const { permanentNotesHeight, isCollapsed } = useNoteStack();
+  // The 36px service bar of the header is shown while scrolling up
+  const top = `${(lg ? 68 : 66) + (isCollapsed ? 0 : 36) + permanentNotesHeight}px`;
 
   return (
     <main role="main" id="jod-main" className="mx-auto w-full max-w-[1140px] px-5 pt-11 pb-6" data-testid="tool-main">
@@ -503,7 +504,7 @@ const Tool = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 lg:gap-7">
           <div className="col-span-1 max-h-fit lg:col-span-5">
             <div
-              className="sticky z-10 bg-bg-gray lg:-mx-3 lg:px-3 lg:pt-4"
+              className="sticky z-10 bg-bg-gray transition-[top] duration-300 lg:-mx-3 lg:px-3 lg:pt-4"
               style={{
                 top,
               }}
@@ -533,7 +534,7 @@ const Tool = () => {
       ) : (
         // Mobile
         <>
-          <div className="sticky z-10 -mx-5 bg-bg-gray pt-4" style={{ top }}>
+          <div className="sticky z-10 -mx-5 bg-bg-gray pt-4 transition-[top] duration-300" style={{ top }}>
             <div id="tool-tabs" role="tablist" className="flex gap-3 px-5 text-button-sm select-none">
               {tabs.map((tab, index) => (
                 <button
