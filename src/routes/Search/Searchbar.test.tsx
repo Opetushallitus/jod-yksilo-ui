@@ -72,6 +72,16 @@ describe('SearchBar', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('search.min-length');
   });
 
+  it('shows the existing validation error for a short query from the header and clears it on editing', () => {
+    mockedQuery = 'ab';
+    render(<SearchBar scrollRef={{ current: null }} showMinLengthError />);
+    expect(screen.getByRole('alert')).toHaveTextContent('search.min-length');
+    const input = screen.getByRole('textbox', { name: 'search.search-placeholder' });
+    expect(input).toHaveValue('ab');
+    fireEvent.change(input, { target: { value: 'abc' } });
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
   it('keeps 3+ query on submit', () => {
     mockedQuery = '  abc  ';
     const { container } = render(<SearchBar scrollRef={{ current: null }} />);

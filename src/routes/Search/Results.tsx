@@ -17,6 +17,7 @@ export const SearchResults = ({ scrollRef }: { scrollRef: React.RefObject<HTMLDi
   const { lg, reduceMotion } = useMediaQueries();
   const {
     isLoading,
+    hasSearchedOnce,
     filteredResults,
     filteredMetadata,
     pageNr,
@@ -27,6 +28,7 @@ export const SearchResults = ({ scrollRef }: { scrollRef: React.RefObject<HTMLDi
   } = useSearchStore(
     useShallow((state) => ({
       isLoading: state.isLoading,
+      hasSearchedOnce: state.hasSearchedOnce,
       filteredResults: state.filteredResults,
       filteredMetadata: state.filteredMetadata,
       pageNr: state.resultsPageNr,
@@ -43,6 +45,8 @@ export const SearchResults = ({ scrollRef }: { scrollRef: React.RefObject<HTMLDi
   const resultsCountText = lg
     ? t('search.results-found', { count: filteredMetadata.length })
     : t('search.results-found-short', { count: filteredMetadata.length });
+
+  if (!hasSearchedOnce) return null;
 
   return (
     <section aria-busy={isLoading} data-testid={isLoading ? 'search-results-loading' : 'search-results'}>

@@ -48,44 +48,65 @@ describe('useSearchStore search normalization', () => {
     });
   });
 
-  it('normalizes under-3 query to empty and performs unfiltered search', async () => {
-    await useSearchStore.getState().search('ab');
+  it.each(['', 'ab', '   ', '  ab  '])(
+    'blocks invalid query %j and clears previously loaded results',
+    async (query) => {
+      useSearchStore.setState({
+        query: 'previous',
+        allMetadata: [{ id: 'old', tyyppi: 'TYOMAHDOLLISUUS' }],
+        filteredMetadata: [{ id: 'old', tyyppi: 'TYOMAHDOLLISUUS' }],
+        hasSearchedOnce: true,
+        resultsPageNr: 3,
+      });
 
-    expect(GET).toHaveBeenCalledWith('/api/tyomahdollisuudet', {
-      params: {
-        query: {
-          sivu: 0,
-          koko: 500,
-        },
-      },
-      signal: expect.any(AbortSignal),
+      await useSearchStore.getState().search(query);
+
+      expect(GET).not.toHaveBeenCalled();
+      expect(useSearchStore.getState()).toMatchObject({
+        query: query.trim(),
+        allMetadata: [],
+        filteredMetadata: [],
+        filteredResults: [],
+        hasSearchedOnce: false,
+        isLoading: false,
+        resultsPageNr: 1,
+      });
+    },
+  );
+
+  it('does not restore an older response after an invalid query', async () => {
+    let resolveSearch!: (value: unknown) => void;
+    GET.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveSearch = resolve;
+        }),
+    );
+    const pending = useSearchStore.getState().search('abc');
+    await useSearchStore.getState().search('ab');
+    resolveSearch({ data: [{ id: 'old', tyyppi: 'TYOMAHDOLLISUUS' }] });
+    await pending;
+    expect(GET).toHaveBeenCalledTimes(1);
+    expect(useSearchStore.getState()).toMatchObject({
+      query: 'ab',
+      allMetadata: [],
+      filteredResults: [],
+      hasSearchedOnce: false,
+      isLoading: false,
     });
-    expect(GET).toHaveBeenCalledWith('/api/koulutusmahdollisuudet', {
-      params: {
-        query: {
-          sivu: 0,
-          koko: 500,
-        },
-      },
-      signal: expect.any(AbortSignal),
-    });
-    expect(useSearchStore.getState().query).toBe('');
-    expect(useSearchStore.getState().hasSearchedOnce).toBe(true);
   });
 
-  it('normalizes whitespace-only query to empty and performs unfiltered search', async () => {
-    await useSearchStore.getState().search('   ');
-
-    expect(GET).toHaveBeenCalledWith('/api/tyomahdollisuudet', {
-      params: {
-        query: {
-          sivu: 0,
-          koko: 500,
-        },
-      },
-      signal: expect.any(AbortSignal),
-    });
-    expect(useSearchStore.getState().query).toBe('');
+  it('handles an aborted request when clearing the search', async () => {
+    GET.mockImplementationOnce(
+      (_url: string, options: { signal: AbortSignal }) =>
+        new Promise((_, reject) => {
+          options.signal.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')));
+        }),
+    );
+    const pending = useSearchStore.getState().search('abc');
+    await useSearchStore.getState().search('');
+    await expect(pending).resolves.toBeUndefined();
+    expect(useSearchStore.getState()).toMatchObject({ query: '', allMetadata: [], isLoading: false });
   });
 
   it('keeps 3+ query and performs normal search', async () => {

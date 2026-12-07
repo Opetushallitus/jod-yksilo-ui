@@ -13,60 +13,8 @@ import { paginate } from '@/utils';
 import { getEducationCodesetValues } from '@/utils/codes/codes';
 
 let abortController = new AbortController();
-const UNFILTERED_SEARCH_PAGE_SIZE = 500;
+let searchGeneration = 0;
 
-interface UnfilteredPageResponse<T> {
-  data?: {
-    sisalto?: T[];
-    sivuja?: number;
-  };
-  error?: unknown;
-}
-
-const fetchAllUnfilteredPages = async <T>(
-  path: '/api/tyomahdollisuudet' | '/api/koulutusmahdollisuudet',
-  signal: AbortSignal,
-): Promise<T[]> => {
-  const firstPage = (await client.GET(path, {
-    params: {
-      query: {
-        sivu: 0,
-        koko: UNFILTERED_SEARCH_PAGE_SIZE,
-      },
-    },
-    signal,
-  })) as UnfilteredPageResponse<T>;
-
-  if (firstPage.error) {
-    return [];
-  }
-
-  const firstContent = firstPage.data?.sisalto ?? [];
-  const totalPages = firstPage.data?.sivuja ?? 1;
-
-  if (totalPages <= 1) {
-    return firstContent;
-  }
-
-  const remainingRequests = Array.from(
-    { length: totalPages - 1 },
-    (_, index) =>
-      client.GET(path, {
-        params: {
-          query: {
-            sivu: index + 1,
-            koko: UNFILTERED_SEARCH_PAGE_SIZE,
-          },
-        },
-        signal,
-      }) as Promise<UnfilteredPageResponse<T>>,
-  );
-
-  const remainingPages = await Promise.all(remainingRequests);
-  const remainingContent = remainingPages.flatMap((page) => page.data?.sisalto ?? []);
-
-  return firstContent.concat(remainingContent);
-};
 interface SearchStoreState {
   query: string;
   allMetadata: components['schemas']['MahdollisuusDto'][];
@@ -126,6 +74,7 @@ export const useSearchStore = create<SearchStoreState>()(
       setPageNr: (resultsPageNr: number) => set({ resultsPageNr }),
       setQuery: (query: string) => set({ query }),
       fetchPage: async (pageNr = 1) => {
+        const generation = searchGeneration;
         const { resultsPageSize, applyFilters } = get();
         const filteredMetadata = applyFilters();
 
@@ -167,6 +116,7 @@ export const useSearchStore = create<SearchStoreState>()(
         const resultsById = new Map(allResults.map((item) => [item.id, item]));
         const orderedResults = ids.map((id) => resultsById.get(id)).filter((item) => item !== undefined);
 
+        if (generation !== searchGeneration) return;
         set({
           isLoading: false,
           resultsPageNr: pageNr,
@@ -205,57 +155,43 @@ export const useSearchStore = create<SearchStoreState>()(
       },
       search: async (query: string) => {
         const trimmedQuery = query.trim();
-        const normalizedQuery = trimmedQuery.length >= 3 ? trimmedQuery : '';
-
-        set({ query: normalizedQuery, hasSearchedOnce: true, isLoading: true });
-
-        // Abort previous request if exists
+        searchGeneration++;
         abortController.abort();
         abortController = new AbortController();
+        const signal = abortController.signal;
 
-        if (normalizedQuery === '') {
-          const [tyomahdollisuudet, koulutusmahdollisuudet] = await Promise.all([
-            fetchAllUnfilteredPages<components['schemas']['TyomahdollisuusDto']>(
-              '/api/tyomahdollisuudet',
-              abortController.signal,
-            ),
-            fetchAllUnfilteredPages<components['schemas']['KoulutusmahdollisuusDto']>(
-              '/api/koulutusmahdollisuudet',
-              abortController.signal,
-            ),
-          ]);
-
-          const allMetadata: components['schemas']['MahdollisuusDto'][] = [
-            ...tyomahdollisuudet.map((item) => ({
-              id: item.id,
-              tyyppi: 'TYOMAHDOLLISUUS' as const,
-              aineisto: item.aineisto,
-              ammattiryhma: item.ammattiryhma?.uri,
-            })),
-            ...koulutusmahdollisuudet.map((item) => ({
-              id: item.id,
-              tyyppi: 'KOULUTUSMAHDOLLISUUS' as const,
-              koulutusTyyppi: item.tyyppi,
-              kestoMinimi: item.kesto?.minimi,
-              kesto: item.kesto?.mediaani,
-              kestoMaksimi: item.kesto?.maksimi,
-            })),
-          ];
-
-          set({ allMetadata, isLoading: false });
-          await get().fetchPage(1);
+        if (trimmedQuery.length < 3) {
+          set({
+            query: trimmedQuery,
+            allMetadata: [],
+            filteredMetadata: [],
+            filteredResults: [],
+            resultsPageNr: 1,
+            koulutusalaNimet: [],
+            ammattiryhmaNimet: {},
+            hasSearchedOnce: false,
+            isLoading: false,
+          });
           return;
         }
 
-        const { data = [], error } = await client.GET('/api/mahdollisuudet/haku', {
-          params: {
-            query: {
-              kieli: i18n.language as 'fi' | 'sv' | 'en',
-              teksti: normalizedQuery,
+        set({ query: trimmedQuery, hasSearchedOnce: true, isLoading: true });
+
+        const { data = [], error } = await client
+          .GET('/api/mahdollisuudet/haku', {
+            params: {
+              query: {
+                kieli: i18n.language as 'fi' | 'sv' | 'en',
+                teksti: trimmedQuery,
+              },
             },
-          },
-          signal: abortController.signal,
-        });
+            signal,
+          })
+          .catch((error: unknown) => {
+            if (signal.aborted) return { data: [], error: undefined };
+            throw error;
+          });
+        if (signal.aborted) return;
 
         if (error || !data || data.length === 0) {
           set({ isLoading: false, allMetadata: [], filteredResults: [], filteredMetadata: [] });
