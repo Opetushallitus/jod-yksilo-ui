@@ -139,10 +139,16 @@ export const CompetenceImport = ({ onImportSuccess }: { onImportSuccess?: () => 
           })),
       );
 
+      const profileIds = new Set(
+        [...toimenkuvat, ...koulutukset, ...toiminnot].flatMap((group) =>
+          ((group.data ?? []) as { id?: string }[]).map((item) => item.id),
+        ),
+      );
       setKuvaukset(
         removeDuplicatesByKey(
           [
-            ...storeKuvaukset,
+            // The backend ignores descriptions of entries removed from the profile
+            ...storeKuvaukset.filter((k) => profileIds.has(k.id)),
             ...importKuvauksetFromProfile(mappedSelectedCompetences, 'TOIMENKUVA', toimenkuvat),
             ...importKuvauksetFromProfile(mappedSelectedCompetences, 'KOULUTUS', koulutukset),
             ...importKuvauksetFromProfile(mappedSelectedCompetences, 'TOIMINTO', toiminnot),
