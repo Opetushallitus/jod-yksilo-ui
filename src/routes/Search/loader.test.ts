@@ -21,10 +21,10 @@ vi.mock('@/stores/useSearchStore', () => ({
 }));
 
 describe('search loader', () => {
-  it('runs unfiltered search when q parameter is missing', async () => {
+  it('clears results without a validation error when q parameter is missing', async () => {
     const request = new Request('https://example.test/fi/haku');
 
-    await loader({
+    const data = await loader({
       context: {},
       params: {},
       request,
@@ -33,12 +33,13 @@ describe('search loader', () => {
     });
 
     expect(mocks.search).toHaveBeenCalledWith('');
+    expect(data).toEqual({ query: '', showMinLengthError: false });
   });
 
-  it('normalizes short query to empty before searching', async () => {
+  it('preserves a short query and returns its validation error', async () => {
     const request = new Request('https://example.test/fi/haku?q=ab');
 
-    await loader({
+    const data = await loader({
       context: {},
       params: {},
       request,
@@ -46,13 +47,14 @@ describe('search loader', () => {
       pattern: '',
     });
 
-    expect(mocks.search).toHaveBeenCalledWith('');
+    expect(mocks.search).toHaveBeenCalledWith('ab');
+    expect(data).toEqual({ query: 'ab', showMinLengthError: true });
   });
 
   it('keeps 3+ query trimmed before searching', async () => {
     const request = new Request('https://example.test/fi/haku?q=%20abc%20');
 
-    await loader({
+    const data = await loader({
       context: {},
       params: {},
       request,
@@ -61,5 +63,6 @@ describe('search loader', () => {
     });
 
     expect(mocks.search).toHaveBeenCalledWith('abc');
+    expect(data).toEqual({ query: 'abc', showMinLengthError: false });
   });
 });

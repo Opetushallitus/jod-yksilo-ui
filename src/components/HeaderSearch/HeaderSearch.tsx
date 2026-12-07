@@ -17,9 +17,12 @@ export const HeaderSearch = ({ searchInputVisible, setSearchInputVisible }: Head
   const hideSearch = useMatches().some((m) => m.id.startsWith('search|'));
 
   const handleSearch = (value: string) => {
-    globalThis._paq?.push(['trackEvent', 'yksilo.Haku', 'Hakusana', value]);
+    const trimmedQuery = value.trim();
+    if (trimmedQuery.length >= 3) {
+      globalThis._paq?.push(['trackEvent', 'yksilo.Haku', 'Hakusana', trimmedQuery]);
+    }
     const queryParams = new URLSearchParams();
-    queryParams.set('q', value);
+    queryParams.set('q', trimmedQuery);
     void navigate(`/${language}/${t('slugs.search')}?${queryParams.toString()}`);
   };
 

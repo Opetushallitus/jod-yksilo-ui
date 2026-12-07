@@ -7,14 +7,14 @@ const loader = (async ({ request }) => {
   const searchParams = new URL(request.url).searchParams;
   const q = searchParams.get('q') ?? '';
   const trimmedQ = q.trim();
-  const normalizedQ = trimmedQ.length >= 3 ? trimmedQ : '';
+  const isTooShort = trimmedQ.length < 3;
 
-  // Always refresh unfiltered search so persisted/stale results are not reused.
-  if (normalizedQ === '' || normalizedQ !== query) {
-    await search(normalizedQ);
+  // Invalid queries clear previous results without requesting opportunities.
+  if (isTooShort || trimmedQ !== query) {
+    await search(trimmedQ);
   }
 
-  return {};
+  return { query: trimmedQ, showMinLengthError: searchParams.has('q') && isTooShort };
 }) satisfies LoaderFunction<{}>;
 
 export type LoaderData = Awaited<ReturnType<typeof loader>>;
