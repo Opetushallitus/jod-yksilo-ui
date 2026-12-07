@@ -330,6 +330,34 @@ test.describe('signed in', () => {
     expect(backend.ehdotusRequests.at(-1)?.osaamisetVapaateksti).toBeUndefined();
   });
 
+  test('importing drops descriptions of entries removed from the profile', async ({ page, open, backend }) => {
+    const [tyopaikka] = workHistory;
+    const toimenkuva = { ...tyopaikka.toimenkuvat[0], kuvaus: { fi: 'Hoidin eläimiä.' } };
+    backend.tyopaikat = [{ ...tyopaikka, toimenkuvat: [toimenkuva] }];
+    await open('tyokalu');
+    const main = page.getByRole('main');
+    const dialog = page.getByRole('dialog', { name: 'Tietojen tuonti profiilista' });
+    const importAll = async () => {
+      await showInputs(page);
+      const importButton = main.getByRole('button', { name: 'Tuo tietoja profiilista' });
+      if (!(await importButton.isVisible())) {
+        await main.getByRole('button', { name: 'Tuo osaamisprofiilista' }).click();
+      }
+      await importButton.click();
+      await dialog.getByRole('button', { name: 'Tuo' }).click();
+      await expect(dialog).toBeHidden();
+    };
+
+    await importAll();
+    await updateOpportunities(page);
+    expect(backend.ehdotusRequests.at(-1)?.kuvaukset).toEqual([{ tyyppi: 'TOIMENKUVA', id: toimenkuva.id }]);
+
+    backend.tyopaikat = [];
+    await importAll();
+    await updateOpportunities(page);
+    expect(backend.ehdotusRequests.at(-1)?.kuvaukset).toEqual([]);
+  });
+
   test('opening the import does not apply settings that were not applied yet', async ({ page, open, backend }) => {
     await open('tyokalu');
     // A page with no work opportunities once made the loader refetch the suggestions
