@@ -1,3 +1,6 @@
+// The clone transitions transform for 1s and opacity for 0.9s after a 0.2s delay
+const CLONE_REMOVAL_TIMEOUT_MS = 1500;
+
 /**
  * A function to animate an element moving to a target element.
  * @param element Element to animate
@@ -36,19 +39,26 @@ export const animateElementToTarget = (element: HTMLElement, target: HTMLElement
   // Hide original during animation
   element.style.opacity = '0.0';
 
+  // Make the browser apply the start styles first. Otherwise Firefox and Safari may not transition the just added clone at
+  // all, and no transitionend fires to remove it.
+  clone.getBoundingClientRect();
+
   // Animate to target using transform: translate
   clone.style.transform = `translate(${deltaX}px, ${deltaY}px) scale(0.9)`;
   clone.style.opacity = '0.0';
 
-  // Remove clone after animation
-  clone.addEventListener(
-    'transitionend',
-    () => {
-      clone.remove();
-      onAnimationComplete?.();
-    },
-    { once: true },
-  );
+  // Remove clone after animation, or after the longest transition if it does not run for some reason
+  let finished = false;
+  const finish = () => {
+    if (finished) {
+      return;
+    }
+    finished = true;
+    clone.remove();
+    onAnimationComplete?.();
+  };
+  clone.addEventListener('transitionend', finish, { once: true });
+  setTimeout(finish, CLONE_REMOVAL_TIMEOUT_MS);
 };
 
 /**
