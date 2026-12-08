@@ -215,6 +215,27 @@ test('selected competences and interests can be removed', async ({ page }) => {
   await expect(competences.getByText('Ei valittuja osaamisia')).toBeVisible();
 });
 
+// The tooltip of a clicked suggestion used to stay hidden for good when the animation of the click did not run, as
+// with the reduced motion these tests use.
+test('a removed competence shows its tooltip again in the suggestions', async ({ page }) => {
+  await addCompetence(page, 'raha', 'pelisäännöt');
+  const competences = page.getByRole('main').getByRole('region', { name: 'Kartoita osaamisesi' });
+  await competences
+    .getByRole('list', { name: 'Valitut osaamiset' })
+    .getByRole('button', { name: /^pelisäännöt/ })
+    .click();
+
+  await page.mouse.move(0, 0);
+  await competences
+    .getByRole('list', { name: 'Ehdotetut osaamiset' })
+    .getByRole('button', { name: /^pelisäännöt/ })
+    .hover();
+  // The tooltip is aria-hidden, so it is not found by role
+  await expect(
+    page.locator('[role="tooltip"]').filter({ hasText: 'Pelien säännöt ja niiden soveltaminen.' }),
+  ).toBeVisible();
+});
+
 test('support links help with thinking about the situation', async ({ page }) => {
   const main = page.getByRole('main');
   await main.getByRole('button', { name: 'Tukea pohdintaan' }).click();
