@@ -19,6 +19,7 @@ import type { JakaumaKey } from '@/routes/types';
 import { useIsLoggedIn } from '@/stores/useSessionManagerStore';
 import { useToolStore } from '@/stores/useToolStore';
 import { getLocalizedText, normalizeMultilineText } from '@/utils';
+import { isFeatureEnabled } from '@/utils/features';
 import { getLinkTo } from '@/utils/routeUtils';
 
 import { OpintopolkuKoulutusList } from './OpintopolkuKoulutusList';
@@ -127,6 +128,7 @@ const EducationOpportunity = () => {
             <div className="grid w-full grow grid-cols-2 gap-6">
               {(Object.keys(jakaumat) as JakaumaKey[])
                 .filter((key) => !['osaaminen', 'ammatti', isPrd ? 'kunta' : undefined].includes(key))
+                .filter((key) => key !== 'maksullisuus' || isFeatureEnabled('KOULUTUSMAHDOLLISUUS_MAKSULLISUUS'))
                 .sort(sortJakaumatByOrderRank)
                 .map((key) => (
                   <EducationJakaumaList key={key} name={key} />
