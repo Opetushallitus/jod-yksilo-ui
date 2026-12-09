@@ -3,13 +3,17 @@ import { useTranslation } from 'react-i18next';
 
 import { cx } from '@jod/design-system';
 
-import { CompareCompetencesTableRow, CompareCompetencesTableRowData } from './CompareCompetencesTableRow';
+import {
+  type CompareCompetencesTableMode,
+  CompareCompetencesTableRow,
+  CompareCompetencesTableRowData,
+} from './CompareCompetencesTableRow';
 
 const ROW_LIMIT = 10;
 
 interface CompareCompetencesTableProps {
   rows: CompareCompetencesTableRowData[];
-  mode?: 'osaaminen' | 'kiinnostus';
+  mode?: CompareCompetencesTableMode;
 }
 
 export const CompareCompetencesTable = ({ rows, mode = 'osaaminen' }: CompareCompetencesTableProps) => {
@@ -34,6 +38,7 @@ export const CompareCompetencesTable = ({ rows, mode = 'osaaminen' }: CompareCom
             <CompareCompetencesTableRow
               key={row.uri}
               row={row}
+              mode={mode}
               className={cx('odd:bg-bg-gray-2 even:bg-bg-gray', {
                 'hidden print:block': index >= ROW_LIMIT && !showAll,
               })}
