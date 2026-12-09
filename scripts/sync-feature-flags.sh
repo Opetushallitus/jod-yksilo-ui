@@ -10,7 +10,7 @@ set -e -o pipefail
 SSM_PREFIX="/jod/yksilo/jod.feature.flags"
 S3_PATH="yksilo/config/features.json"
 
-# Valid features from Feature.java enum
+# Valid features from Feature.java enum and UI-only flags
 VALID_FEATURES=(
   "VIRTUAALIOHJAAJA"
   "VIRTUAALIOHJAAJA_OSAAMISET"
@@ -26,6 +26,8 @@ VALID_FEATURES=(
   # toimiala codes; the UI ships both codesets and picks one at runtime.
   "TOIMIALA_TOL2025"
   "SAMANKALTAISET_MAHDOLLISUUDET"
+  # UI-only flag for displaying education opportunity cost information. Disabled by default.
+  "KOULUTUSMAHDOLLISUUS_MAKSULLISUUS"
 )
 
 # Colors for output
