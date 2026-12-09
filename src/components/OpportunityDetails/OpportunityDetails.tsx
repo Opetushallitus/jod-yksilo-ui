@@ -242,7 +242,7 @@ const OpportunityHeader = ({
         <OpportunityType mahdollisuusAlityyppi={mahdollisuusAlityyppi} showTypeTooltip />
         <h1
           data-testid={'opportunity-heading-title'}
-          className={`text-heading-1-mobile leading-7 hyphens-auto sm:text-heading-1 sm:leading-[2.25rem] ${textColorClassName} text-pretty wrap-break-word focus:outline-0`}
+          className={`text-heading-1-mobile hyphens-auto sm:text-heading-1 ${textColorClassName} text-pretty wrap-break-word focus:outline-0`}
         >
           {title}
           {showAiInfoInTitle && (
