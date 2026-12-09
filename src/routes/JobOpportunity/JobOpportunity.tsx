@@ -3,10 +3,9 @@ import { Trans, useTranslation } from 'react-i18next';
 import { Link, useLoaderData } from 'react-router';
 import { useShallow } from 'zustand/shallow';
 
-import { Button, useMediaQueries } from '@jod/design-system';
+import { ScrollHeading, useMediaQueries } from '@jod/design-system';
 import { JodOpenInNew } from '@jod/design-system/icons';
 
-import tmtLogo from '@/../assets/tyomarkkinatori.svg';
 import { components } from '@/api/schema';
 import { AiInfo } from '@/components/AiInfo/AiInfo';
 import { CompareCompetencesTable } from '@/components/CompareTable/CompareCompetencesTable';
@@ -15,14 +14,14 @@ import { JobJakaumaList } from '@/components/JakaumaList/JakaumaList';
 import OpportunityDetails, { type OpportunityDetailsSection } from '@/components/OpportunityDetails/OpportunityDetails';
 import { RateContent } from '@/components/RateContent/RateContent';
 import { RelatedOpportunities } from '@/components/RelatedOpportunities/RelatedOpportunities';
-import { NOT_AVAILABLE_LABEL } from '@/constants';
+import { TMTCard } from '@/components/TMTCard/TMTCard';
+import { usePercentageFormatter } from '@/hooks/usePercentageFormatter';
 import Suomi from '@/routes/JobOpportunity/Suomi.tsx';
 import { useIsLoggedIn } from '@/stores/useSessionManagerStore';
 import { useToolStore } from '@/stores/useToolStore';
 import { getLocalizedText, getTranslation, hashString, normalizeMultilineText } from '@/utils';
 import { getEducationCodesetValues } from '@/utils/codes/codes.ts';
 import { getEmploymentOutlookLabel } from '@/utils/employmentOutlook';
-import { getLinkTo } from '@/utils/routeUtils';
 
 import type { LoaderData } from './loader';
 
@@ -109,6 +108,7 @@ const JobOpportunity = () => {
     i18n: { language },
   } = useTranslation();
   const { lg } = useMediaQueries();
+  const formatPercentage = usePercentageFormatter();
   const { tyomahdollisuus, osaamiset, ammattiryhma, profiiliOsaamisetUris, kohtaantoOpportunities } =
     useLoaderData<LoaderData>();
   const isLoggedIn = useIsLoggedIn();
@@ -199,16 +199,6 @@ const JobOpportunity = () => {
           .sort((a: string, b: string) => a.localeCompare(b))
       : [];
 
-  const tmtUrl = React.useMemo(() => {
-    const url = new URL(t('job-opportunity.tyomarkkinatori.url'));
-
-    if (ammattiryhma?.koodi) {
-      url.searchParams.set('in', ammattiryhma.koodi);
-    }
-
-    return url.href;
-  }, [ammattiryhma, t]);
-
   const kohtaanto = getEmploymentOutlookLabel(tyomahdollisuus?.ammattiryhma?.kohtaanto, t);
 
   const sections: OpportunityDetailsSection[] = [
@@ -217,7 +207,7 @@ const JobOpportunity = () => {
       showDivider: false,
       showAiInfoInTitle: true,
       content: (
-        <p className="font-arial text-body-md whitespace-pre-line">
+        <p className="pb-3 font-arial text-body-md whitespace-pre-line">
           {normalizeMultilineText(getLocalizedText(tyomahdollisuus?.kuvaus))}
         </p>
       ),
@@ -251,51 +241,54 @@ const JobOpportunity = () => {
           <span className="font-arial">{t('job-opportunity.competences.description')}</span>
           <CompareCompetencesTable rows={competencesTableData} />
           {!lg && (
-            <RateContent
-              variant={tyomahdollisuus.aineisto === 'TMT' ? 'tyomahdollisuus' : 'ammatti'}
-              area="Työmahdollisuus"
-            />
+            <>
+              <div className="border-b border-border-gray" />
+              <RateContent
+                variant={tyomahdollisuus.aineisto === 'TMT' ? 'tyomahdollisuus' : 'ammatti'}
+                area="Työmahdollisuus"
+              />
+            </>
           )}
         </div>
       ),
     },
     {
-      navTitle: t('job-opportunity.professional-group'),
-      titleAppendix: getLocalizedText(ammattiryhma?.nimi) || NOT_AVAILABLE_LABEL,
-      content: <></>,
-      showDivider: false,
-    },
-    {
       navTitle: t('job-opportunity.salary-data.title'),
+      headingInContent: true,
       showDivider: false,
-      showNavTitle: false,
       showAiInfoInTitle: false,
       content: (
-        <div className="bg-white p-6">
-          <div className="flex items-center">
-            <h3 className="text-heading-3">{t('job-opportunity.salary-data.title')}</h3>
+        <div className="bg-white p-6 font-arial">
+          <ScrollHeading
+            title={t('job-opportunity.salary-data.title')}
+            heading="h2"
+            className="items-center font-poppins text-heading-2-mobile sm:text-heading-2"
+          />
+          <div>
+            {t('job-opportunity.monthly-gross-income')}{' '}
+            {getLocalizedText(ammattiryhma?.nimi) || t('job-opportunity.missing-data')}
           </div>
 
           {tyomahdollisuus?.ammattiryhma ? (
             <>
-              <div className="my-4 flex flex-col justify-around gap-9 text-center sm:my-8 sm:flex-row">
-                <div>
-                  <h4 className="text-heading-1-mobile text-accent sm:text-heading-1">
-                    {tyomahdollisuus?.ammattiryhma?.alinDesiiliPalkka ?? NOT_AVAILABLE_LABEL} €
+              <div className="my-6 flex flex-col justify-around gap-4 sm:flex-row sm:gap-9 sm:text-center">
+                <div className="flex items-baseline gap-6 sm:flex-col sm:items-center sm:gap-0">
+                  <h4 className="shrink-0 font-poppins text-heading-1-mobile text-accent sm:text-heading-1">
+                    {tyomahdollisuus?.ammattiryhma?.alinDesiiliPalkka ?? t('job-opportunity.missing-data')} €
                   </h4>
                   <p>{t('job-opportunity.salary-data.lowest-decile')}</p>
                 </div>
 
-                <div>
-                  <h4 className="text-heading-1-mobile text-accent sm:text-heading-1">
-                    {tyomahdollisuus?.ammattiryhma?.mediaaniPalkka ?? NOT_AVAILABLE_LABEL} €
+                <div className="flex items-baseline gap-6 sm:flex-col sm:items-center sm:gap-0">
+                  <h4 className="shrink-0 font-poppins text-heading-1-mobile text-accent sm:text-heading-1">
+                    {tyomahdollisuus?.ammattiryhma?.mediaaniPalkka ?? t('job-opportunity.missing-data')} €
                   </h4>
                   <p>{t('job-opportunity.salary-data.median')}</p>
                 </div>
 
-                <div>
-                  <h4 className="text-heading-1-mobile text-accent sm:text-heading-1">
-                    {tyomahdollisuus?.ammattiryhma?.ylinDesiiliPalkka ?? NOT_AVAILABLE_LABEL} €
+                <div className="flex items-baseline gap-6 sm:flex-col sm:items-center sm:gap-0">
+                  <h4 className="shrink-0 font-poppins text-heading-1-mobile text-accent sm:text-heading-1">
+                    {tyomahdollisuus?.ammattiryhma?.ylinDesiiliPalkka ?? t('job-opportunity.missing-data')} €
                   </h4>
                   <p>{t('job-opportunity.salary-data.highest-decile')}</p>
                 </div>
@@ -312,13 +305,15 @@ const JobOpportunity = () => {
     {
       navTitle: t('job-opportunity.employment-data.title'),
       showDivider: false,
-      showNavTitle: false,
+      headingInContent: true,
       showAiInfoInTitle: false,
       content: (
-        <div className="bg-white p-6">
-          <div className="flex justify-start">
-            <h2 className="text-heading-2">{t('job-opportunity.employment-data.title')}</h2>
-          </div>
+        <div className="bg-white p-6 font-arial">
+          <ScrollHeading
+            title={t('job-opportunity.employment-data.title')}
+            heading="h2"
+            className="font-poppins text-heading-2-mobile sm:text-heading-2"
+          />
 
           <p className="mt-3">
             <Trans
@@ -341,10 +336,10 @@ const JobOpportunity = () => {
               {/* Row 1: Supply and Demand - Full width */}
               <div className="col-start-1 max-w-full lg:col-span-2">
                 <div className="flex w-full flex-col">
-                  <p className="font-bold">{t('job-opportunity.employment-data.supply-and-demand')}</p>
-                  <h3 className="mt-3 max-w-full text-heading-1-mobile wrap-break-word text-accent sm:text-heading-1">
+                  <h3 className="font-bold font-poppins">{t('job-opportunity.employment-data.supply-and-demand')}</h3>
+                  <p className="my-3 max-w-full font-poppins text-heading-2-mobile wrap-break-word text-accent sm:text-heading-2">
                     {kohtaanto}
-                  </h3>
+                  </p>
                   <span className="max-w-full text-secondary-gray">
                     <Trans
                       i18nKey="job-opportunity.employment-data.supply-and-demand-subtitle"
@@ -366,15 +361,16 @@ const JobOpportunity = () => {
               {/* Left Column - Employed + Region */}
               <div className="w-full max-w-full space-y-8 lg:col-span-1">
                 {/* Employed amount */}
-                <div className="flex w-full flex-col">
-                  <p className="font-bold">{t('job-opportunity.employment-data.employed-title')}</p>
-                  <h3 className="mt-3 text-heading-1-mobile wrap-break-word text-accent sm:text-heading-1">
-                    {tyomahdollisuus?.ammattiryhma?.tyollisyysData?.tyollisetKokoMaa ?? NOT_AVAILABLE_LABEL}
-                  </h3>
+                <div className="flex w-full flex-col font-poppins">
+                  <h3 className="font-bold">{t('job-opportunity.employment-data.employed-title')}</h3>
+                  <p className="mt-3 text-heading-1-mobile wrap-break-word text-accent sm:text-heading-1">
+                    {tyomahdollisuus?.ammattiryhma?.tyollisyysData?.tyollisetKokoMaa ??
+                      t('job-opportunity.missing-data')}
+                  </p>
                 </div>
 
                 {/* Region */}
-                <div className="flex w-full flex-col">
+                <div className="flex w-full flex-col font-poppins">
                   <Suomi data={maakunnat} />
                 </div>
               </div>
@@ -383,7 +379,9 @@ const JobOpportunity = () => {
               <div className="w-full max-w-full space-y-8 lg:col-span-1">
                 {/* Education field */}
                 <div className="flex w-full flex-col">
-                  <p className="font-bold mb-3">{t('job-opportunity.employment-data.employed-by-koulutusala')}</p>
+                  <h3 className="font-bold mb-3 font-poppins">
+                    {t('job-opportunity.employment-data.employed-by-koulutusala')}
+                  </h3>
                   {/* Safari drops list semantics when list-style is none, so the role is needed */}
                   {/* oxlint-disable-next-line jsx_a11y/no-redundant-roles */}
                   <ul className="w-full space-y-2" role="list">
@@ -392,8 +390,10 @@ const JobOpportunity = () => {
                       .sort((a, b) => b.osuus - a.osuus)
                       .filter((ka) => ka.osuus > 0)
                       .map((ka) => (
-                        <li key={`${ka.title}-${ka.osuus}`} className="flex w-full items-center py-2">
-                          <span className="font-semibold min-w-[80px] text-heading-3 text-accent">{`${ka.osuus}%`}</span>
+                        <li key={`${ka.title}-${ka.osuus}`} className="flex w-full items-baseline py-2">
+                          <span className="font-semibold min-w-[60px] font-poppins text-heading-3 text-accent">
+                            {formatPercentage(ka.osuus)}
+                          </span>
                           <span className="ml-3 flex-1 wrap-break-word">{ka.title}</span>
                         </li>
                       ))}
@@ -402,7 +402,7 @@ const JobOpportunity = () => {
 
                 {/* Education level */}
                 <div className="flex w-full flex-col">
-                  <p className="font-bold mb-3">{t('job-opportunity.employment-data.employed-by-koulutusaste')}</p>
+                  <h3 className="font-bold mb-3">{t('job-opportunity.employment-data.employed-by-koulutusaste')}</h3>
                   {/* Safari drops list semantics when list-style is none, so the role is needed */}
                   {/* oxlint-disable-next-line jsx_a11y/no-redundant-roles */}
                   <ul className="w-full space-y-2" role="list">
@@ -411,8 +411,10 @@ const JobOpportunity = () => {
                       .sort((a, b) => b.osuus - a.osuus)
                       .filter((ka) => ka.osuus > 0)
                       .map((ka) => (
-                        <li key={`${ka.title}-${ka.osuus}`} className="flex w-full items-center py-2">
-                          <span className="font-semibold min-w-[80px] text-heading-3 text-accent">{`${ka.osuus}%`}</span>
+                        <li key={`${ka.title}-${ka.osuus}`} className="flex w-full items-baseline py-2">
+                          <span className="font-semibold min-w-[60px] font-poppins text-heading-3 text-accent">
+                            {formatPercentage(ka.osuus)}
+                          </span>
                           <span className="ml-3 flex-1 wrap-break-word">{ka.title}</span>
                         </li>
                       ))}
@@ -428,7 +430,7 @@ const JobOpportunity = () => {
     },
     {
       navTitle: t('job-opportunity.job-advertisement-characteristics'),
-      showNavTitle: false,
+      headingInContent: true,
       content: (
         <div className="flex w-full flex-col">
           <div
@@ -436,7 +438,11 @@ const JobOpportunity = () => {
             data-testid="job-opportunity-statistics-section"
           >
             <div className="flex items-center gap-4">
-              <h3 className="text-heading-3">{t('job-opportunity.job-advertisement-characteristics')}</h3>
+              <ScrollHeading
+                title={t('job-opportunity.job-advertisement-characteristics')}
+                heading="h2"
+                className="text-heading-3"
+              />
               <AiInfo />
             </div>
             <p className="font-arial">{t('job-opportunity.job-advertisement-characteristics-description')}</p>
@@ -447,35 +453,22 @@ const JobOpportunity = () => {
               <JobJakaumaList name="ajokortti" />
               <JobJakaumaList name="rikosrekisteriote" />
             </div>
+            <p className="font-arial text-body-sm text-secondary-gray">{t('job-opportunity.advertisement-range')}</p>
           </div>
-          {!lg && (
-            <div className="mb-9">
-              <CounselingCard />
-            </div>
-          )}
         </div>
       ),
     },
     {
       navTitle: t('job-opportunity.open-jobs'),
-      showNavTitle: false,
+      navTitleHidden: true,
       content: (
         <div className="mb-9 flex w-full flex-col" data-testid="job-opportunity-tmt-section">
-          <div className="mb-7 flex h-9 items-center bg-[#442496] pl-4">
-            <img src={tmtLogo} alt={t('job-opportunity.tyomarkkinatori.banner-alt-text')} className="h-7" />
-          </div>
-          <h3 className="mb-4 text-heading-2">{t('job-opportunity.tyomarkkinatori.title')}</h3>
-          <p>{t('job-opportunity.tyomarkkinatori.description')}</p>
-          <div className="mt-7">
-            <Button
-              testId="job-opportunity-open-tyomarkkinatori"
-              size="sm"
-              label={t('job-opportunity.tyomarkkinatori.button-label')}
-              icon={<JodOpenInNew ariaLabel={t('common:external-link')} />}
-              iconSide="right"
-              linkComponent={getLinkTo(tmtUrl, { useAnchor: true, target: '_blank' })}
-            />
-          </div>
+          <TMTCard ammattiryhmaKoodi={ammattiryhma?.koodi} />
+          {!lg && (
+            <div className="mt-6">
+              <CounselingCard />
+            </div>
+          )}
         </div>
       ),
     },

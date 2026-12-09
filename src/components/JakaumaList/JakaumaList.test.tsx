@@ -46,13 +46,13 @@ describe('JobJakaumaList component', () => {
     // Test PERMANENT distribution
     const permanentPercentage = getByTestId(`${name}-distribution-PERMANENT-percentage`);
     const permanentLabel = getByTestId(`${name}-distribution-PERMANENT-label`);
-    expect(permanentPercentage).toHaveTextContent('91%');
+    expect(permanentPercentage.textContent).toBe('90,9\u00a0%');
     expect(permanentLabel).toHaveTextContent('jakauma-values.tyonJatkuvuus.PERMANENT');
 
     // Test TEMPORARY distribution
     const temporaryPercentage = getByTestId(`${name}-distribution-TEMPORARY-percentage`);
     const temporaryLabel = getByTestId(`${name}-distribution-TEMPORARY-label`);
-    expect(temporaryPercentage).toHaveTextContent('9%');
+    expect(temporaryPercentage.textContent).toBe('9,1\u00a0%');
     expect(temporaryLabel).toHaveTextContent('jakauma-values.tyonJatkuvuus.TEMPORARY');
 
     // Test total label
@@ -84,7 +84,7 @@ describe('JobJakaumaList component', () => {
     const { getByTestId } = render(<JobJakaumaList name={name} />);
     const percentage = getByTestId(`${name}-distribution-Fi-percentage`);
     const label = getByTestId(`${name}-distribution-Fi-label`);
-    expect(percentage.textContent).toBe('100%');
+    expect(percentage.textContent).toBe('100,0\u00a0%');
     expect(label.textContent).toBe('Fi');
     const totalLabel = getByTestId(`${name}-distribution-total-label`);
     expect(totalLabel).toHaveTextContent('job-opportunity.of-job-ads');
@@ -102,7 +102,7 @@ describe('JobJakaumaList component', () => {
     const { getByTestId } = render(<JobJakaumaList name={name} />);
 
     const emptyLabel = getByTestId(`${name}-distribution-empty-label`);
-    expect(emptyLabel.textContent).toBe('---');
+    expect(emptyLabel.textContent).toBe('job-opportunity.missing-data');
     const totalLabel = getByTestId(`${name}-distribution-total-label`);
     expect(totalLabel.textContent).toBe('job-opportunity.of-job-ads');
   });
@@ -134,13 +134,13 @@ describe('JobJakaumaList component', () => {
     const { getByTestId } = render(<JobJakaumaList name={name} />);
 
     const bPercentage = getByTestId(`${name}-distribution-B-percentage`);
-    expect(bPercentage.textContent).toBe('60%');
+    expect(bPercentage.textContent).toBe('60,0\u00a0%');
 
     const bLabel = getByTestId(`${name}-distribution-B-label`);
     expect(bLabel.textContent).toBe('B');
 
     const cPercentage = getByTestId(`${name}-distribution-C-percentage`);
-    expect(cPercentage.textContent).toBe('40%');
+    expect(cPercentage.textContent).toBe('40,0\u00a0%');
 
     const cLabel = getByTestId(`${name}-distribution-C-label`);
     expect(cLabel.textContent).toBe('C');
@@ -176,13 +176,13 @@ describe('JobJakaumaList component', () => {
     const { getByTestId } = render(<JobJakaumaList name={name} />);
 
     const zeroPercentage = getByTestId(`${name}-distribution-0-percentage`);
-    expect(zeroPercentage.textContent).toBe('70%');
+    expect(zeroPercentage.textContent).toBe('70,0\u00a0%');
 
     const zeroLabel = getByTestId(`${name}-distribution-0-label`);
     expect(zeroLabel.textContent).toBe('is-not-required');
 
     const onePercentage = getByTestId(`${name}-distribution-1-percentage`);
-    expect(onePercentage.textContent).toBe('30%');
+    expect(onePercentage.textContent).toBe('30,0\u00a0%');
 
     const oneLabel = getByTestId(`${name}-distribution-1-label`);
     expect(oneLabel.textContent).toBe('is-required');
@@ -223,13 +223,13 @@ describe('JobJakaumaList component', () => {
     const { getByTestId } = render(<JobJakaumaList name={name} />);
 
     const fiPercentage = getByTestId(`${name}-distribution-FI-percentage`);
-    expect(fiPercentage.textContent).toBe('88%');
+    expect(fiPercentage.textContent).toBe('87,5\u00a0%');
 
     const fiLabel = getByTestId(`${name}-distribution-FI-label`);
     expect(fiLabel.textContent).toBe('Finland');
 
     const sePercentage = getByTestId(`${name}-distribution-SE-percentage`);
-    expect(sePercentage.textContent).toBe('13%');
+    expect(sePercentage.textContent).toBe('12,5\u00a0%');
 
     const seLabel = getByTestId(`${name}-distribution-SE-label`);
     expect(seLabel.textContent).toBe('Sweden');
@@ -285,43 +285,43 @@ describe('JobJakaumaList component', () => {
     const { getByTestId } = render(<JobJakaumaList name={name} />);
 
     const otherPercentage = getByTestId(`${name}-distribution-OTHER-percentage`);
-    expect(otherPercentage.textContent).toBe('5%');
+    expect(otherPercentage.textContent).toBe('5,0\u00a0%');
 
     const otherLabel = getByTestId(`${name}-distribution-OTHER-label`);
     expect(otherLabel.textContent).toBe('jakauma-values.palkanPeruste.OTHER');
 
     const pieceworkPercentage = getByTestId(`${name}-distribution-PIECE_WORK-percentage`);
-    expect(pieceworkPercentage.textContent).toBe('5%');
+    expect(pieceworkPercentage.textContent).toBe('5,0\u00a0%');
 
     const pieceworkLabel = getByTestId(`${name}-distribution-PIECE_WORK-label`);
     expect(pieceworkLabel.textContent).toBe('jakauma-values.palkanPeruste.PIECE_WORK');
 
     const provisionPercentage = getByTestId(`${name}-distribution-PROVISION-percentage`);
-    expect(provisionPercentage.textContent).toBe('10%');
+    expect(provisionPercentage.textContent).toBe('10,0\u00a0%');
 
     const provisionLabel = getByTestId(`${name}-distribution-PROVISION-label`);
     expect(provisionLabel.textContent).toBe('jakauma-values.palkanPeruste.PROVISION');
 
     const salaryPercentage = getByTestId(`${name}-distribution-SALARY-percentage`);
-    expect(salaryPercentage.textContent).toBe('10%');
+    expect(salaryPercentage.textContent).toBe('10,0\u00a0%');
 
     const salaryLabel = getByTestId(`${name}-distribution-SALARY-label`);
     expect(salaryLabel.textContent).toBe('jakauma-values.palkanPeruste.SALARY');
 
     const salaryProvisionPercentage = getByTestId(`${name}-distribution-SALARY_PROVISION-percentage`);
-    expect(salaryProvisionPercentage.textContent).toBe('20%');
+    expect(salaryProvisionPercentage.textContent).toBe('20,0\u00a0%');
 
     const salaryProvisionLabel = getByTestId(`${name}-distribution-SALARY_PROVISION-label`);
     expect(salaryProvisionLabel.textContent).toBe('jakauma-values.palkanPeruste.SALARY_PROVISION');
 
     const timeRatePercentage = getByTestId(`${name}-distribution-TIME_RATE-percentage`);
-    expect(timeRatePercentage.textContent).toBe('20%');
+    expect(timeRatePercentage.textContent).toBe('20,0\u00a0%');
 
     const timeRateLabel = getByTestId(`${name}-distribution-TIME_RATE-label`);
     expect(timeRateLabel.textContent).toBe('jakauma-values.palkanPeruste.TIME_RATE');
 
     const timeRateProvisionPercentage = getByTestId(`${name}-distribution-TIME_RATE_PROVISION-percentage`);
-    expect(timeRateProvisionPercentage.textContent).toBe('30%');
+    expect(timeRateProvisionPercentage.textContent).toBe('30,0\u00a0%');
 
     const timeRateProvisionLabel = getByTestId(`${name}-distribution-TIME_RATE_PROVISION-label`);
     expect(timeRateProvisionLabel.textContent).toBe('jakauma-values.palkanPeruste.TIME_RATE_PROVISION');
@@ -364,18 +364,18 @@ describe('JobJakaumaList component', () => {
     const { getByTestId } = render(<JobJakaumaList name={name} />);
 
     const commissionPercentage = getByTestId(`${name}-distribution-COMMISSION-percentage`);
-    expect(commissionPercentage.textContent).toBe('20%');
+    expect(commissionPercentage.textContent).toBe('20,0\u00a0%');
 
     const commissionLabel = getByTestId(`${name}-distribution-COMMISSION-label`);
     expect(commissionLabel.textContent).toBe('jakauma-values.palvelussuhde.COMMISSION');
     const employmentPercentage = getByTestId(`${name}-distribution-EMPLOYMENT-percentage`);
-    expect(employmentPercentage.textContent).toBe('20%');
+    expect(employmentPercentage.textContent).toBe('20,0\u00a0%');
 
     const employmentLabel = getByTestId(`${name}-distribution-EMPLOYMENT-label`);
     expect(employmentLabel.textContent).toBe('jakauma-values.palvelussuhde.EMPLOYMENT');
 
     const entrepreneurshipPercentage = getByTestId(`${name}-distribution-ENTREPRENEURSHIP-percentage`);
-    expect(entrepreneurshipPercentage.textContent).toBe('20%');
+    expect(entrepreneurshipPercentage.textContent).toBe('20,0\u00a0%');
 
     const entrepreneurshipLabel = getByTestId(`${name}-distribution-ENTREPRENEURSHIP-label`);
     expect(entrepreneurshipLabel.textContent).toBe('jakauma-values.palvelussuhde.ENTREPRENEURSHIP');
@@ -383,7 +383,7 @@ describe('JobJakaumaList component', () => {
     const publicAdministrationPercentage = getByTestId(
       `${name}-distribution-SERVICE_IN_PUBLIC_ADMINISTRATION-percentage`,
     );
-    expect(publicAdministrationPercentage.textContent).toBe('40%');
+    expect(publicAdministrationPercentage.textContent).toBe('40,0\u00a0%');
 
     const publicAdministrationLabel = getByTestId(`${name}-distribution-SERVICE_IN_PUBLIC_ADMINISTRATION-label`);
     expect(publicAdministrationLabel.textContent).toBe('jakauma-values.palvelussuhde.SERVICE_IN_PUBLIC_ADMINISTRATION');
@@ -418,13 +418,13 @@ describe('JobJakaumaList component', () => {
     const { getByTestId } = render(<JobJakaumaList name={name} />);
 
     const fullTimePercentage = getByTestId(`${name}-distribution-FULLTIME-percentage`);
-    expect(fullTimePercentage.textContent).toBe('86%');
+    expect(fullTimePercentage.textContent).toBe('85,7\u00a0%');
 
     const fullTimeLabel = getByTestId(`${name}-distribution-FULLTIME-label`);
     expect(fullTimeLabel.textContent).toBe('jakauma-values.tyoaika.FULLTIME');
 
     const partTimePercentage = getByTestId(`${name}-distribution-PARTTIME-percentage`);
-    expect(partTimePercentage.textContent).toBe('14%');
+    expect(partTimePercentage.textContent).toBe('14,3\u00a0%');
 
     const partTimeLabel = getByTestId(`${name}-distribution-PARTTIME-label`);
     expect(partTimeLabel.textContent).toBe('jakauma-values.tyoaika.PARTTIME');
@@ -456,7 +456,7 @@ describe('JobJakaumaList component', () => {
     const { getByTestId } = render(<JobJakaumaList name={name} />);
 
     const fiPercentage = getByTestId(`${name}-distribution-FI-percentage`);
-    expect(fiPercentage.textContent).toBe('100%');
+    expect(fiPercentage.textContent).toBe('100,0\u00a0%');
 
     const fiLabel = getByTestId(`${name}-distribution-FI-label`);
     expect(fiLabel.textContent).toBe('FI');
@@ -493,7 +493,7 @@ describe('EducationJakaumaList component', () => {
     const percentage = getByTestId(
       `${name}-distribution-kansallinenkoulutusluokitus2016koulutusalataso2_031#1-percentage`,
     );
-    expect(percentage.textContent).toBe('100%');
+    expect(percentage.textContent).toBe('100,0\u00a0%');
     const label = getByTestId(`${name}-distribution-kansallinenkoulutusluokitus2016koulutusalataso2_031#1-label`);
     expect(label.textContent).toBe('Yhteiskuntatieteet');
     const totalLabel = getByTestId(`${name}-distribution-total-label`);
@@ -521,7 +521,7 @@ describe('EducationJakaumaList component', () => {
     const name = 'kunta';
     const { getByTestId } = render(<EducationJakaumaList name={name} />);
     const percentage = getByTestId(`${name}-distribution-Helsinki-percentage`);
-    expect(percentage.textContent).toBe('100%');
+    expect(percentage.textContent).toBe('100,0\u00a0%');
     const label = getByTestId(`${name}-distribution-Helsinki-label`);
     expect(label.textContent).toBe('Helsinki');
     const totalLabel = getByTestId(`${name}-distribution-total-label`);
@@ -559,13 +559,13 @@ describe('EducationJakaumaList component', () => {
     const { getByTestId } = render(<EducationJakaumaList name={name} />);
 
     const firstPercentage = getByTestId(`${name}-distribution-opetuspaikkakk_2#1-percentage`);
-    expect(firstPercentage.textContent).toBe('50%');
+    expect(firstPercentage.textContent).toBe('50,0\u00a0%');
 
     const firstLabel = getByTestId(`${name}-distribution-opetuspaikkakk_2#1-label`);
     expect(firstLabel.textContent).toBe('Lähiopetus');
 
     const secondPercentage = getByTestId(`${name}-distribution-opetuspaikkakk_3#1-percentage`);
-    expect(secondPercentage.textContent).toBe('50%');
+    expect(secondPercentage.textContent).toBe('50,0\u00a0%');
 
     const secondLabel = getByTestId(`${name}-distribution-opetuspaikkakk_3#1-label`);
     expect(secondLabel.textContent).toBe('Verkko-opetus');
@@ -598,7 +598,7 @@ describe('EducationJakaumaList component', () => {
     const { getByTestId } = render(<EducationJakaumaList name={name} />);
 
     const percentage = getByTestId(`${name}-distribution-opetusaikakk_5#1-percentage`);
-    expect(percentage.textContent).toBe('100%');
+    expect(percentage.textContent).toBe('100,0\u00a0%');
 
     const label = getByTestId(`${name}-distribution-opetusaikakk_5#1-label`);
     expect(label.textContent).toBe('Koko päivä');
@@ -636,12 +636,12 @@ describe('EducationJakaumaList component', () => {
     const { getByTestId } = render(<EducationJakaumaList name={name} />);
 
     const paidPercentage = getByTestId(`${name}-distribution-maksullinen-percentage`);
-    expect(paidPercentage.textContent).toBe('20%');
+    expect(paidPercentage.textContent).toBe('20,0\u00a0%');
     const paidLabel = getByTestId(`${name}-distribution-maksullinen-label`);
     expect(paidLabel.textContent).toBe('jakauma-values.maksullisuus.maksullinen');
 
     const freePercentage = getByTestId(`${name}-distribution-maksuton-percentage`);
-    expect(freePercentage.textContent).toBe('80%');
+    expect(freePercentage.textContent).toBe('80,0\u00a0%');
     const freeLabel = getByTestId(`${name}-distribution-maksuton-label`);
     expect(freeLabel.textContent).toBe('jakauma-values.maksullisuus.maksuton');
 
@@ -673,7 +673,7 @@ describe('EducationJakaumaList component', () => {
     const { getByTestId } = render(<EducationJakaumaList name={name} />);
 
     const percentage = getByTestId(`${name}-distribution-opetusaikakk_5#1-percentage`);
-    expect(percentage.textContent).toBe('100%');
+    expect(percentage.textContent).toBe('100,0\u00a0%');
 
     const label = getByTestId(`${name}-distribution-opetusaikakk_5#1-label`);
     expect(label.textContent).toBe('opetusaikakk_5');
