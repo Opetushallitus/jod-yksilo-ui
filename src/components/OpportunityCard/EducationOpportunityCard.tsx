@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { JodInfo } from '@jod/design-system/icons';
 
 import type { components } from '@/api/schema';
-import { NOT_AVAILABLE_LABEL } from '@/constants';
 
 import { TooltipWrapper } from '../Tooltip/TooltipWrapper';
 import { OpportunityDetail } from './components/OpportunityDetail';
@@ -21,7 +20,7 @@ export const EducationOpportunityCard = ({ kesto, yleisinKoulutusala, ...rest }:
 
   const duration = React.useMemo(() => {
     if (!kesto?.mediaani || kesto.mediaani === 0) {
-      return NOT_AVAILABLE_LABEL;
+      return t('job-opportunity.missing-data');
     }
 
     return kesto?.mediaani < 12
@@ -50,7 +49,7 @@ export const EducationOpportunityCard = ({ kesto, yleisinKoulutusala, ...rest }:
         />
         <OpportunityDetail
           title={t('tool.education-opportunity-koulutusala')}
-          value={yleisinKoulutusala ?? NOT_AVAILABLE_LABEL}
+          value={yleisinKoulutusala ?? t('job-opportunity.missing-data')}
           icon={
             <TooltipWrapper
               tooltipPlacement="top"

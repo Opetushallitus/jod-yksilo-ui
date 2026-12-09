@@ -22,6 +22,8 @@
   "compare": "Compare",
   "competence": "Skills",
   "competences": "Skills",
+  "competences-identify-failed": "AI competency identification failed.",
+  "competences-identifying": "You can edit the education once the competencies have been loaded.",
   "competences-of-your-choice": "Selected competences",
   "content": "Content",
   "cv": {
@@ -104,6 +106,7 @@
     "add-studies-to-education": "Add studies to education",
     "add-studies-to-this-education": "Add studies to this education",
     "add-studies-to-this-education-button": "Add studies",
+    "check-identified-osaamiset": "Check automatically identified competences",
     "confirm-delete-degree": "Are you sure you want to delete the degree \"{{name}}\"? If there are no more degrees associated with the education after deletion, the education will also be deleted.",
     "confirm-delete-education-history": "Are you sure you want to delete the education \"{{name}}\"?",
     "delete-degree": "Delete degree",
@@ -118,6 +121,7 @@
     "summary": "Summary"
   },
   "education-history-import": {
+    "check-detected-competences-tooltip": "<strong>Check automatically identified competences</strong><br><br>The competences in this education have been automatically identified using artificial intelligence. We recommend that you review them.",
     "competence-selection": {
       "description": "Next, select the competences that suit your education from the options suggested by artificial intelligence. You can also add and edit competences later.",
       "no-competences": "No competences were automatically detected for this education. You can add competences later in the Education section.",
@@ -130,6 +134,10 @@
     "result-modal": {
       "failure": "Failed to add education history.",
       "give-permission-failed": "Failed to grant permission. Please try again later.",
+      "identify": "Identify",
+      "no-identify": "Do not identify",
+      "success-osaamiset-info": "Education history added successfully.<br><br><strong>Do you want us to automatically identify competence suggestions from your education using artificial intelligence?</strong><br><br>The suggestions may contain errors, so we recommend checking them. You can edit competences later by adding or removing them in the education details.",
+      "title": "Identify your competences?<AiIcon></AiIcon>",
       "tooltip": "We use artificial intelligence to identify competences. The AI compares words and phrases to known skills and selects those that best match the information retrieved from the KOSKI service.<br><br>Note! The AI may make mistakes. The feature is still being developed, and it does not always correctly identify competences from education."
     },
     "start-modal": {
@@ -148,10 +156,10 @@
         "description": "Are you sure you want to cancel the import of your completed studies from Studyinfo?",
         "title": "Cancel import"
       },
-      "data-load-failed": "Failed to load data. Please try again later.",
-      "data-load-no-data": "The education data could not be found or you do not have permission to view the data.",
       "data-loaded": "Data loaded successfully.",
-      "data-loading": "Loading information",
+      "data-load-failed": "Failed to load data. Please try again later.",
+      "data-loading": "Loading information...",
+      "data-load-no-data": "The education data could not be found or you do not have permission to view the data.",
       "description": "In this view, you can select which educations you want to import. After the import, you can edit and complete the information in the My Educations view.",
       "education-title": "Education",
       "error-title": "Failed to import data",
@@ -182,6 +190,7 @@
       "years-and-months": "{{years}} and {{months}}"
     },
     "education-characteristics": "Special features of the education",
+    "loading-educations": "Loading educations…",
     "of-educations": "of reported educations.",
     "open-educations": "Open educations",
     "opintopolku": {
@@ -239,7 +248,7 @@
       "description-2": "Once you have identified your competences and interests, the service will suggest suitable work and education opportunities. You will also receive additional information, for example, about the job market and requirements in your field.",
       "list-item-1": "You can use the service either logged in or without logging in.",
       "list-item-2": "Without logging in, you can find work and education opportunities that match your competences and interests. Your information will not be saved in the service.",
-      "list-item-3": "As a logged-in user, you create a competence profile where you can import information from the Job Market Finland job seeker profile and Studyinfo study records. The competence profile allows you to make your competences visible, set goals, and make plans to achieve them.",
+      "list-item-3": "As a logged-in user, you create a competence profile where you can import information from your CV, the Job Market Finland job seeker profile and Studyinfo study records. The competence profile allows you to make your competences visible, set goals, and make plans to achieve them.",
       "title": "How to use My Competency Path"
     },
     "need-personal-guidance": "Do you need personal guidance?",
@@ -356,6 +365,7 @@
   },
   "job-opportunities": "Career opportunities",
   "job-opportunity": {
+    "advertisement-range": "Job advertisements from 2024-2026 have been used to generate the information.",
     "competences": {
       "description": "We have identified competences available through career opportunities.",
       "title": "Competences"
@@ -373,6 +383,8 @@
     },
     "job-advertisement-characteristics": "Special features of job advertisements",
     "job-advertisement-characteristics-description": "Job advertisements on Job Market from 2021–2024 have been used to generate the information.",
+    "missing-data": "Data is missing",
+    "monthly-gross-income": "Monthly gross income for the occupational group",
     "most-common-job-tasks": {
       "title": "Most common tasks"
     },
@@ -388,6 +400,7 @@
       "title": "Salary information"
     },
     "supply-and-demand": {
+      "Alitarjonta": "Labor shortage",
       "Kohtaanto-ongelma": "Labour market mismatch",
       "Tasapaino": "Balance",
       "Työvoimapula": "Labor shortage",
@@ -622,6 +635,7 @@
     },
     "koski-import": {
       "button-label": "Import education history from Studyinfo",
+      "competences-identifying": "You can import more education once the competences of previously imported education have been identified.",
       "description": "You can import your education history data stored in the national study, education and qualification registers as part of My Competency Path.",
       "result-info": "After the import is complete, you can find your information on the <EducationHistoryLink>Education</EducationHistoryLink> page.",
       "title": "Import your education history from Studyinfo"
@@ -794,7 +808,7 @@
         "title": "Set goals and make plans"
       },
       "inActiveTag": "Please note",
-      "inActiveTagTooltip": "The content suggested by the service has been updated, which means that the description of the saved job opportunity or occupation may have changed. You can still use the information saved as a favorite to create a goal. <CustomLink>Perform a search using the favorite’s title</CustomLink> if you want to save the updated information to your favorites",
+      "inActiveTagTooltip": "The content suggested by the service has been updated, which may have changed the description of the job opportunity or occupation you saved. You can still use the information saved as a favorite to create a goal. <br><br> Check similar opportunities by going to \"Similar opportunities\" on the opportunity page or <CustomLink>search using the favorite's title</CustomLink> and save the new version to your favorites.",
       "job-and-education-opportunities": "Education and career opportunities",
       "link-to-opportunities": "Find opportunities",
       "show-filters": "Show filters",

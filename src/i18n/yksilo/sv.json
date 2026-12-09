@@ -22,6 +22,8 @@
   "compare": "Jämför",
   "competence": "Kompetens",
   "competences": "Kompetenser",
+  "competences-identify-failed": "Kompetensidentifiering med artificiell intelligens misslyckades.",
+  "competences-identifying": "Du kan redigera utbildningen efter att kompetenserna har laddats.",
   "competences-of-your-choice": "Valda kompetenser",
   "content": "Innehåll",
   "cv": {
@@ -104,6 +106,7 @@
     "add-studies-to-education": "Lägg till studier i utbildningen",
     "add-studies-to-this-education": "Lägg till studier i den här utbildningen",
     "add-studies-to-this-education-button": "Lägg studier",
+    "check-identified-osaamiset": "Kontrollera automatiskt identifierade kompetenser",
     "confirm-delete-degree": "Är du säker på att du vill ta bort examen \"{{name}}\"? Om utbildningen efter raderingen inte längre innehåller några examina, raderas även utbildningen.",
     "confirm-delete-education-history": "Är du säker på att du vill ta bort utbildningen \"{{name}}\"?",
     "delete-degree": "Ta bort examen",
@@ -118,6 +121,7 @@
     "summary": "Sammanfattning"
   },
   "education-history-import": {
+    "check-detected-competences-tooltip": "<strong>Kontrollera automatiskt identifierade kompetenser</strong><br><br>Kompetenserna i denna utbildning har identifierats automatiskt med hjälp av artificiell intelligens. Vi rekommenderar att du kontrollerar dem.",
     "competence-selection": {
       "description": "Välj sedan de kompetenser som passar dina utbildningar från de alternativ som föreslås av artificiell intelligens. Du kan också lägga till och redigera kompetenser senare.",
       "no-competences": "Inga kompetenser identifierades automatiskt för denna utbildning. Du kan lägga till kompetenser senare på sidan Utbildningar.",
@@ -130,6 +134,10 @@
     "result-modal": {
       "failure": "Det gick inte att lägga till utbildningshistorik.",
       "give-permission-failed": "Det gick inte att ge tillstånd. Försök på nytt senare.",
+      "identify": "Identifiera",
+      "no-identify": "Identifieras inte",
+      "success-osaamiset-info": "Din utbildningshistorik har lagts till framgångsrikt.<br><br><strong>Vill du att vi automatiskt identifierar kompetensförslag från dina utbildningar med hjälp av artificiell intelligens?</strong><br><br>Förslagen kan innehålla fel, så vi rekommenderar att du kontrollerar dem. Du kan redigera kompetenser senare genom att lägga till eller ta bort dem i utbildningsinformationen.",
+      "title": "Ska dina kompetenser identifieras?<AiIcon></AiIcon>",
       "tooltip": "Vi använder artificiell intelligens för att identifiera kompetenser. AI jämför ord och fraser med kända färdigheter och väljer de som bäst matchar informationen som hämtats från KOSKI-tjänsten.<br><br>Observera! AI kan göra misstag. Funktionen utvecklas fortfarande och identifierar inte alltid kompetenser från utbildningar korrekt."
     },
     "start-modal": {
@@ -148,10 +156,10 @@
         "description": "Är du säker på att du vill avbryta importeringen av dina studieprestationer från Studieinfo?",
         "title": "Avbryt import"
       },
-      "data-load-failed": "Laddning av uppgifter misslyckades. Försök på nytt senare.",
-      "data-load-no-data": "Utbildningsinformation hittades inte eller så har du inte rätt att granska informationen.",
       "data-loaded": "Uppgifterna har laddats.",
-      "data-loading": "Hämtar information",
+      "data-load-failed": "Laddning av uppgifter misslyckades. Försök på nytt senare.",
+      "data-loading": "Hämtar information...",
+      "data-load-no-data": "Utbildningsinformation hittades inte eller så har du inte rätt att granska informationen.",
       "description": "I den här vyn kan du välja vilka utbildningar du vill importera. Efter importen kan du redigera och komplettera informationen i vyn Mina utbildningar.",
       "education-title": "Utbildning",
       "error-title": "Misslyckades med att importera data",
@@ -181,6 +189,7 @@
       "years-and-months": "{{years}} och {{months}}"
     },
     "education-characteristics": "Utbildningens särdrag",
+    "loading-educations": "Laddar utbildningar…",
     "of-educations": "av anmälda utbildningar.",
     "open-educations": "Öppna utbildningar",
     "opintopolku": {
@@ -238,7 +247,7 @@
       "description-2": "När du har identifierat dina kompetenser och intressen kommer tjänsten att föreslå lämpliga arbets- och utbildningsmöjligheter. Du får också ytterligare information, till exempel om arbetsmarknaden och krav inom ditt område.",
       "list-item-1": "Du kan använda tjänsten antingen inloggad eller utan att logga in.",
       "list-item-2": "Utan att logga in kan du hitta arbets- och utbildningsmöjligheter som matchar dina kompetenser och intressen. Din information sparas inte i tjänsten.",
-      "list-item-3": "Som inloggad användare skapar du en kompetensprofil där du kan importera information från Jobbmarknaden och Studieinfo. Kompetensprofilen gör det möjligt att synliggöra dina kompetenser, sätta mål och göra planer för att uppnå dem.",
+      "list-item-3": "Som inloggad användare skapar du en kompetensprofil där du kan importera uppgifter från ditt CV, din jobbsökarprofil på Jobbmarknaden och studieprestationer från Min Studieinfo. Med hjälp av kompetensprofilen kan du synliggöra din kompetens samt sätta upp mål och göra planer för att uppnå dem.",
       "title": "Hur man använder Min kompetensstig"
     },
     "need-personal-guidance": "Behöver du personlig vägledning?",
@@ -355,6 +364,7 @@
   },
   "job-opportunities": "Karriärmöjligheter",
   "job-opportunity": {
+    "advertisement-range": "Jobbannonser från 2024–2026 har använts för att bilda information.",
     "competences": {
       "description": "Vi har identifierat kompetenser som kan erhållas via karriärmöjligheten.",
       "title": "Kompetenser"
@@ -372,6 +382,8 @@
     },
     "job-advertisement-characteristics": "Platsannonsernas särdrag",
     "job-advertisement-characteristics-description": "Jobbmarknadens platsannonser från 2021–2024 har använts för att bilda information.",
+    "missing-data": "Uppgiften saknas",
+    "monthly-gross-income": "Månatlig bruttolön för yrkesgruppen",
     "most-common-job-tasks": {
       "title": "Vanligaste arbetsuppgifter"
     },
@@ -387,6 +399,7 @@
       "title": "Löneuppgifter"
     },
     "supply-and-demand": {
+      "Alitarjonta": "Arbetskraftsbrist",
       "Kohtaanto-ongelma": "Matchningsproblem",
       "Tasapaino": "Balans",
       "Työvoimapula": "Arbetskraftsbrist",
@@ -621,6 +634,7 @@
     },
     "koski-import": {
       "button-label": "Importera utbildningshistorik från Studieinfo",
+      "competences-identifying": "Du kan importera fler utbildningar när kompetenserna för tidigare importerade utbildningar har identifierats.",
       "description": "Du kan importera utbildningshistorikdata som sparats i de nationella studie-, utbildnings- och examensregistren som en del av Min kompetensstig.",
       "result-info": "När importen är klar hittar du dina uppgifter på <EducationHistoryLink>utbildningar</EducationHistoryLink>-sidan",
       "title": "Importera din utbildningshistorik från Studieinfo"
@@ -793,7 +807,7 @@
         "title": "Sätt upp mål och gör planer"
       },
       "inActiveTag": "Observera",
-      "inActiveTagTooltip": "Det innehåll som tjänsten föreslår har uppdaterats, vilket innebär att beskrivningen av den jobbmöjlighet eller det yrke som du har sparat kan ha ändrats. Du kan fortfarande använda den sparade favoritinformationen för att skapa ett mål. <CustomLink>Gör en sökning med favoritens titel</CustomLink> om du vill spara uppdaterad information bland dina favoriter.",
+      "inActiveTagTooltip": "Innehållet som tjänsten föreslår har uppdaterats, vilket kan ha ändrat beskrivningen av jobbmöjligheten eller yrket som du har sparat. Du kan fortfarande använda den sparade informationen för att skapa ett mål. <br><br> Kontrollera liknande möjligheter genom att gå till avsnittet \"Liknande möjligheter\" på möjlighetssidan eller <CustomLink>sök med favoritens rubrik</CustomLink> och spara den nya versionen i dina favoriter.",
       "job-and-education-opportunities": "Utbildnings- och karriärmöjligheter",
       "link-to-opportunities": "Hitta möjligheter",
       "show-filters": "Visa filter",

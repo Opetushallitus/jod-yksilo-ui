@@ -3,13 +3,17 @@ import { useTranslation } from 'react-i18next';
 
 import { cx } from '@jod/design-system';
 
-import { CompareCompetencesTableRow, CompareCompetencesTableRowData } from './CompareCompetencesTableRow';
+import {
+  type CompareCompetencesTableMode,
+  CompareCompetencesTableRow,
+  CompareCompetencesTableRowData,
+} from './CompareCompetencesTableRow';
 
 const ROW_LIMIT = 10;
 
 interface CompareCompetencesTableProps {
   rows: CompareCompetencesTableRowData[];
-  mode?: 'osaaminen' | 'kiinnostus';
+  mode?: CompareCompetencesTableMode;
 }
 
 export const CompareCompetencesTable = ({ rows, mode = 'osaaminen' }: CompareCompetencesTableProps) => {
@@ -21,7 +25,7 @@ export const CompareCompetencesTable = ({ rows, mode = 'osaaminen' }: CompareCom
       <table className="font-arial" data-testid="compare-competences-table" aria-label={t('map-competences')}>
         <thead>
           <tr className="border-b border-inactive-gray text-form-label">
-            <th scope="col" className="pr-7 pb-3 pl-5 text-left">
+            <th scope="col" className="pr-7 pb-3 text-left">
               {t('competence')}
             </th>
             <th scope="col" className="pr-5 pb-3 text-center whitespace-nowrap">
@@ -34,6 +38,7 @@ export const CompareCompetencesTable = ({ rows, mode = 'osaaminen' }: CompareCom
             <CompareCompetencesTableRow
               key={row.uri}
               row={row}
+              mode={mode}
               className={cx('odd:bg-bg-gray-2 even:bg-bg-gray', {
                 'hidden print:block': index >= ROW_LIMIT && !showAll,
               })}

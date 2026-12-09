@@ -5,7 +5,7 @@ import { useLoaderData } from 'react-router';
 
 import { JodInfo } from '@jod/design-system/icons';
 
-import { NOT_AVAILABLE_LABEL } from '@/constants';
+import { usePercentageFormatter } from '@/hooks/usePercentageFormatter';
 import type { LoaderData as EducationLoaderData } from '@/routes/EducationOpportunity/loader';
 import type { LoaderData as JobLoaderData } from '@/routes/JobOpportunity/loader';
 import type {
@@ -70,6 +70,7 @@ const getTooltip = (
   jakaumat: KoulutusmahdollisuusJakaumat | TyomahdollisuusJakaumat,
   name: JakaumaKey,
   t: TFunction,
+  formatPercentage: (value: number) => string,
 ) => {
   if (name === 'maksullisuus') {
     //OPHJOD-3554
@@ -82,9 +83,9 @@ const getTooltip = (
       <div className="font-normal font-arial text-card-label leading-5 text-white">
         <p>{t('jakauma-values.maksullisuus.tooltip')}</p>
         <div className="grid grid-cols-[auto_1fr] gap-x-2">
-          <span>{Math.round(maksuton)}%</span>
+          <span>{formatPercentage(maksuton)}</span>
           <span className="lowercase">{t('jakauma-values.maksullisuus.maksuton')}</span>
-          <span>{Math.round(lukuvuosimaksu + maksullinen)}%</span>
+          <span>{formatPercentage(lukuvuosimaksu + maksullinen)}</span>
           <span className="lowercase">{t('jakauma-values.maksullisuus.maksullinen')}</span>
         </div>
       </div>
@@ -98,6 +99,8 @@ const JakaumaList = ({ name, jakaumat, codesetValues, type }: JakaumaListProps) 
     t,
     i18n: { language },
   } = useTranslation();
+
+  const formatPercentage = usePercentageFormatter();
 
   const jakaumaDisplayValueTranslations: JakaumaDisplayValueTranslations = React.useMemo(
     () => ({
@@ -181,17 +184,17 @@ const JakaumaList = ({ name, jakaumat, codesetValues, type }: JakaumaListProps) 
 
   const jakauma = getJakauma(jakaumat, name);
   const isEmpty = !jakauma?.arvot || jakauma?.arvot.length === 0;
-  const tooltip = getTooltip(jakaumat, name, t);
+  const tooltip = getTooltip(jakaumat, name, t, formatPercentage);
 
   return (
     <div className="col-span-2 border-l-2 border-border-gray pl-4 md:col-span-1 print:col-span-1">
-      <h4 className="pb-2 text-heading-4">
+      <h3 className="pb-2 text-heading-4">
         {jakaumaHeadingTranslations[name]} <JakaumaTooltip tooltip={tooltip} />
-      </h4>
+      </h3>
       {isEmpty ? (
         <div className="flex flex-col gap-3">
           <p className="text-heading-2 text-accent" data-testid={`${name}-distribution-empty-label`}>
-            {NOT_AVAILABLE_LABEL}
+            {t('job-opportunity.missing-data')}
           </p>
           <span
             className="font-arial text-body-sm text-secondary-gray"
@@ -202,13 +205,15 @@ const JakaumaList = ({ name, jakaumat, codesetValues, type }: JakaumaListProps) 
         </div>
       ) : (
         <div>
-          <ul className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-heading-2-mobile text-accent sm:text-heading-2">
+          <ul className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
             {jakauma.arvot.map((arvo) => (
               <li key={arvo.arvo} className="contents">
-                <span data-testid={`${name}-distribution-${arvo.arvo}-percentage`}>{Math.round(arvo.osuus)}%</span>
+                <span data-testid={`${name}-distribution-${arvo.arvo}-percentage`} className="text-body-lg text-accent">
+                  {formatPercentage(arvo.osuus)}
+                </span>
                 <span
                   data-testid={`${name}-distribution-${arvo.arvo}-label`}
-                  className="wrap-anywhere hyphens-auto first-letter:capitalize"
+                  className="font-arial text-body-md wrap-anywhere hyphens-auto first-letter:capitalize"
                   lang={language}
                 >
                   {getDisplayValue(arvo.arvo)}

@@ -1,6 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { usePercentageFormatter } from '@/hooks/usePercentageFormatter';
 import { LangCode } from '@/i18n/config.ts';
 import { MaakuntaTyollisyys } from '@/routes/JobOpportunity/JobOpportunity.tsx';
 import { maakuntaKoodit, translateMaakunta } from '@/utils/maakuntaUtils.ts';
@@ -65,6 +66,9 @@ const Suomi: React.FC<Props> = ({ data }: Props) => {
     t,
     i18n: { language },
   } = useTranslation();
+  const formatPercentage = usePercentageFormatter();
+  const formatWholePercentage = usePercentageFormatter(0);
+  const formatLegendRange = (from: number, to: number) => `${from}–${formatWholePercentage(to)}`;
   React.useEffect(() => {
     void Promise.all(maakuntaKoodit.map((maakunta) => translateMaakunta(maakunta, language as LangCode))).then(
       (translatedMaakunnat) => {
@@ -85,7 +89,7 @@ const Suomi: React.FC<Props> = ({ data }: Props) => {
   const showTooltip = (e: React.MouseEvent, id: string) => {
     const osuus = getOsuusById(id);
     const name = maakunnatList.find((mk) => mk[0] === id)?.[1] || id;
-    const content = `${name} ${osuus}%`;
+    const content = `${name} ${formatPercentage(osuus)}`;
 
     const x = e.clientX + 10;
     const y = e.clientY - 10;
@@ -110,9 +114,9 @@ const Suomi: React.FC<Props> = ({ data }: Props) => {
   }, []);
   return (
     <>
-      <p aria-hidden className="font-bold mb-3">
+      <h3 aria-hidden className="font-bold mb-3">
         {t('job-opportunity.employment-data.employed-by-region')}
-      </p>
+      </h3>
       <svg
         xmlns="http://www.w3.org/2000/svg"
         id="Layer_1"
@@ -127,37 +131,37 @@ const Suomi: React.FC<Props> = ({ data }: Props) => {
           {/* >50%: Darkest blue */}
           <rect x="10" y="10" width="10" height="20" fill={darkestBlue} stroke="#fff" strokeWidth="1" />
           <text x="30" y="23" fontSize="12" fill={darkBlue} fontWeight="bold">
-            &gt;50&#37;
+            &gt;{formatWholePercentage(50)}
           </text>
 
           {/* 30-50%: Darker blue */}
           <rect x="10" y="40" width="10" height="20" fill={darkerBlue} stroke="#fff" strokeWidth="1" />
           <text x="30" y="53" fontSize="12" fill={darkBlue}>
-            30-50%
+            {formatLegendRange(30, 50)}
           </text>
 
           {/* 20-29%: Dark blue */}
           <rect x="10" y="70" width="10" height="20" fill={darkBlue} stroke="#fff" strokeWidth="1" />
           <text x="30" y="83" fontSize="12" fill={darkBlue}>
-            20-29%
+            {formatLegendRange(20, 29)}
           </text>
 
           {/* 10-19%: Medium blue */}
           <rect x="10" y="100" width="10" height="20" fill={mediumBlue} stroke="#fff" strokeWidth="1" />
           <text x="30" y="113" fontSize="12" fill={darkBlue}>
-            10-19%
+            {formatLegendRange(10, 19)}
           </text>
 
           {/* 5-9%: Light blue */}
           <rect x="10" y="130" width="10" height="20" fill={lightBlue} stroke="#fff" strokeWidth="1" />
           <text x="30" y="143" fontSize="12" fill={darkBlue}>
-            5-9%
+            {formatLegendRange(5, 9)}
           </text>
 
           {/* 0-5%: Lightest blue */}
           <rect x="10" y="160" width="10" height="20" fill={lightestBlue} stroke="#fff" strokeWidth="1" />
           <text x="30" y="173" fontSize="12" fill={darkBlue}>
-            0-5%
+            {formatLegendRange(0, 5)}
           </text>
         </g>
 
@@ -704,7 +708,7 @@ const Suomi: React.FC<Props> = ({ data }: Props) => {
       {/* oxlint-disable-next-line jsx_a11y/no-redundant-roles */}
       <ul className="sr-only" role="list" aria-label={t('job-opportunity.employment-data.employed-by-region')}>
         {sortedData.map(({ code, osuus }) => (
-          <li key={code}>{`${maakunnatList.find(([c]) => c === code)?.[1] ?? code} ${osuus} %`}</li>
+          <li key={code}>{`${maakunnatList.find(([c]) => c === code)?.[1] ?? code} ${formatPercentage(osuus)}`}</li>
         ))}
       </ul>
       {!!hoverTooltip?.visible && (

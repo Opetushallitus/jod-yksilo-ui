@@ -1,5 +1,5 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync, realpathSync } from 'node:fs';
+import { join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import tailwindcss from '@tailwindcss/vite';
@@ -18,6 +18,22 @@ const imagePresets: Record<string, Record<string, string>> = {
   // CSS backgrounds: a single width, converted to `image-set()` with `pictureToImageSet`.
   bg: { format: 'avif;webp;jpg', w: '1440', as: 'picture' },
 };
+
+// Real path of @jod/design-system, or undefined if it is not installed yet. When the package
+// is `npm link`ed this points at the checkout, outside node_modules.
+const designSystemPath = (() => {
+  try {
+    return realpathSync(fileURLToPath(new URL('./node_modules/@jod/design-system', import.meta.url)));
+  } catch {
+    return undefined;
+  }
+})();
+const isDesignSystemLinked = !!designSystemPath && !designSystemPath.split(sep).includes('node_modules');
+const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
+// Matches the linked checkout and everything under it, including its own node_modules.
+const linkedDesignSystemPattern = isDesignSystemLinked
+  ? new RegExp(`^${escapeRegExp((designSystemPath + sep).split(sep).join('/'))}`)
+  : undefined;
 
 // The target API base URL
 const target = process.env.API_BASE_URL ?? 'http://localhost:9080';
@@ -125,17 +141,23 @@ export default defineConfig({
     globals: true,
     exclude: [...configDefaults.exclude, 'e2e'],
     setupFiles: ['./vitest.setup.ts', './src/i18n/config.ts'],
+    server: {
+      deps: {
+        // Vitest loads node_modules deps with Node, which ignores resolve.dedupe. A linked design
+        // system would then pull a second React from the checkout's own node_modules and every
+        // hook call would throw. Running the checkout through Vite makes dedupe apply to it too.
+        inline: linkedDesignSystemPattern ? [linkedDesignSystemPattern] : [],
+      },
+    },
     coverage: {
       provider: 'v8',
       reporter: ['lcov'],
     },
   },
   resolve: {
-    // Keeps the dev server working against a `npm link`ed @jod/design-system:
-    // without this it loads a second React from the linked checkout's own
-    // node_modules and every hook call throws. Does not help Vitest, which
-    // resolves externalized deps with Node — run tests against `npm pack`
-    // output instead (see README).
+    // Keeps a `npm link`ed @jod/design-system working: without this it loads a
+    // second React from the linked checkout's own node_modules and every hook
+    // call throws. For Vitest, see test.server.deps.inline above.
     dedupe: [
       'react',
       'react-dom',
@@ -148,6 +170,8 @@ export default defineConfig({
       'cva',
       'tailwind-merge',
       'focus-trap-react',
+      // CommonJS, so its require('react') is resolved by Node from wherever this copy lives.
+      'use-sync-external-store',
     ],
     alias: [
       {

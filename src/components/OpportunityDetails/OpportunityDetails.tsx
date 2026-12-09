@@ -34,14 +34,19 @@ import { TitleIcon } from '../TitleIcon/TitleIcon';
 
 export interface OpportunityDetailsSection {
   navTitle: string;
+  /* Visually hides the section heading on the page. It remains in the navigation and available for screen readers. */
   navTitleHidden?: boolean;
+  /*
+   * The content renders the section heading itself, e.g. inside a card. Use <ScrollHeading title={navTitle} … />
+   * so that the heading gets the id the navigation scrolls to. Prevents a duplicate heading for screen readers.
+   */
+  headingInContent?: boolean;
   /* Optional extra text to show after the title. Does not appear in the navigation */
   titleAppendix?: string;
   content: React.ReactNode;
   showAiInfoInTitle?: boolean;
   showInDevOnly?: boolean;
   showDivider?: boolean;
-  showNavTitle?: boolean;
 }
 
 export interface OpportunityDetailsProps {
@@ -133,6 +138,12 @@ const OpportunityDetails = ({
     >
       {title ? <title>{title}</title> : null}
       <div className="px-5 sm:px-6 lg:pr-0">
+        {!lg && (
+          <div className="mb-6">
+            <PageNavigation menuSection={menuSection} activeIndicator="dot" collapsed />
+          </div>
+        )}
+
         <OpportunityHeader
           title={title}
           mahdollisuusTyyppi={mahdollisuusTyyppi}
@@ -140,7 +151,7 @@ const OpportunityDetails = ({
           showAiInfoInTitle={showAiInfoInTitle}
         />
         {/* Action bar */}
-        <div className="my-6 flex flex-wrap items-start gap-3 md:mt-7 md:mb-8 print:hidden">
+        <div className="my-5 flex flex-wrap items-start gap-3 sm:my-6 print:hidden">
           {isActiveOpportunity === false && <InActiveTag name={title} />}
           <div className="ml-auto flex flex-col items-end gap-3 sm:flex-row sm:justify-end">
             <FavoriteToggle
@@ -186,12 +197,6 @@ const OpportunityDetails = ({
             )}
           </div>
         </div>
-
-        {!lg && (
-          <div className="mb-8">
-            <PageNavigation menuSection={menuSection} activeIndicator="dot" collapsed />
-          </div>
-        )}
         {/* Sections */}
         {!!data &&
           sections.filter(filterDevSections).map((section) => (
@@ -200,12 +205,14 @@ const OpportunityDetails = ({
               className="mb-7 flex flex-col"
               data-testid={`${section.navTitle.toLowerCase()}-section`}
             >
-              <ScrollHeading
-                title={section.navTitle}
-                appendix={section.titleAppendix}
-                heading="h2"
-                className={`text-heading-2 ${(section.showNavTitle ?? true) ? 'mb-3' : 'size-0 text-[0px] text-transparent'}`}
-              />
+              {!section.headingInContent && (
+                <ScrollHeading
+                  title={section.navTitle}
+                  appendix={section.titleAppendix}
+                  heading="h2"
+                  className={`text-heading-2-mobile sm:text-heading-2 ${section.navTitleHidden ? 'sr-only' : 'mb-3'}`}
+                />
+              )}
               <div className="flex flex-row justify-between">{section.content}</div>
               {(section.showDivider ?? true) && <div className="border-b border-border-gray" />}
             </div>
@@ -242,7 +249,7 @@ const OpportunityHeader = ({
         <OpportunityType mahdollisuusAlityyppi={mahdollisuusAlityyppi} showTypeTooltip />
         <h1
           data-testid={'opportunity-heading-title'}
-          className={`text-heading-1-mobile leading-7 hyphens-auto sm:text-heading-1 sm:leading-[2.25rem] ${textColorClassName} text-pretty wrap-break-word focus:outline-0`}
+          className={`text-heading-1-mobile hyphens-auto sm:text-heading-1 ${textColorClassName} text-pretty wrap-break-word focus:outline-0`}
         >
           {title}
           {showAiInfoInTitle && (

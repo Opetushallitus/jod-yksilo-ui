@@ -22,9 +22,11 @@ test('anonymous user opens a job opportunity from the tool', async ({ page, open
   await expect(main.getByRole('table', { name: 'Painota osaamisia' })).toContainText(
     'valvoa huvipuiston turvallisuutta',
   );
+  await expect(main.getByRole('heading', { level: 2, name: 'Palkkatiedot' })).toBeVisible();
   await expect(
-    main.getByRole('heading', { level: 2, name: 'Ammattiryhmä — Muut muualla luokittelemattomat työntekijät' }),
+    main.getByText('Kuukauden bruttotulot ammattiryhmällä Muut muualla luokittelemattomat työntekijät'),
   ).toBeVisible();
+
   await expect(main.getByRole('link', { name: /^Siirry Työmarkkinatoriin/ })).toHaveAttribute(
     'href',
     'https://tyomarkkinatori.fi/henkiloasiakkaat/avoimet-tyopaikat/?in=9629',

@@ -22,6 +22,8 @@
   "compare": "Vertaile",
   "competence": "Osaaminen",
   "competences": "Osaamiset",
+  "competences-identify-failed": "Tekoälyn osaamistunnistus epäonnistui.",
+  "competences-identifying": "Voit muokata koulutusta, kun osaamiset ovat latautuneet.",
   "competences-of-your-choice": "Valitut osaamiset",
   "content": "Sisältö",
   "cv": {
@@ -104,6 +106,7 @@
     "add-studies-to-education": "Lisää opintoja koulutukseen",
     "add-studies-to-this-education": "Lisää opintoja tähän koulutukseen",
     "add-studies-to-this-education-button": "Lisää opinto",
+    "check-identified-osaamiset": "Tarkista automaattisesti tunnistetut osaamiset",
     "confirm-delete-degree": "Haluatko varmasti poistaa tutkinnon \"{{name}}\"? Jos koulutukseen ei liity poiston jälkeen enää yhtään tutkintoa, myös koulutus poistetaan.",
     "confirm-delete-education-history": "Haluatko varmasti poistaa koulutuksen \"{{name}}\"?",
     "delete-degree": "Poista tutkinto",
@@ -118,6 +121,7 @@
     "summary": "Yhteenveto"
   },
   "education-history-import": {
+    "check-detected-competences-tooltip": "<strong>Tarkista automaattiseti tunnistetut osaamiset</strong><br><br>Tähän koulutukseen osaamiset on tunnistettu automaatisesti tekoälyn avustuksella. Suosittelemme tarkistamaan ne.",
     "competence-selection": {
       "description": "Valitse seuraavaksi koulutuksiisi sopivat osaamiset tekoälyn ehdottamista vaihtoehdoista. Voit lisätä ja muokata osaamisia myös myöhemmin.",
       "no-competences": "Tästä koulutuksesta ei tunnistettu osaamisia automaattisesti. Voit lisätä osaamisia myöhemmin Koulutukset-osiossa.",
@@ -130,6 +134,10 @@
     "result-modal": {
       "failure": "Koulutushistorian lisääminen epäonnistui.",
       "give-permission-failed": "Luvan antaminen epäonnistui. Yritä myöhemmin uudelleen.",
+      "identify": "Tunnistetaan",
+      "no-identify": "Ei tunnisteta",
+      "success-osaamiset-info": "Koulutushistoriasi on lisätty onnistuneesti.<br><br><strong>Haluatko, että tunnistamme koulutuksistasi osaamisehdotuksia automaattisesti tekoälyn avulla?</strong><br><br>Ehdotukset voivat sisältää virheitä, joten suosittelemme tarkistamaan ne. Voit muokata osaamisia myöhemmin lisäämällä tai poistamalla niitä koulutuksen tiedoissa.",
+      "title": "Tunnistetaanko osaamisiasi?<AiIcon></AiIcon>",
       "tooltip": "Hyödynnämme tekoälyä osaamisten tunnistamisessa. Tekoäly vertaa sanoja ja lauseita tunnettuihin taitoihin ja valitsee ehdotettavaksi ne, jotka sopivat parhaiten KOSKI-palvelusta tuotuihin tietoihin.<br><br>Huom! Tekoäly voi tehdä virheitä. Toimintoa kehitetään edelleen, eikä se vielä aina tunnista koulutuksista osaamisia oikein."
     },
     "start-modal": {
@@ -148,10 +156,10 @@
         "description": "Haluatko varmasti keskeyttää opintosuoritustesi tuonnin Opintopolusta?",
         "title": "Peruuta tuonti"
       },
-      "data-load-failed": "Tietojen lataaminen epäonnistui. Yritä myöhemmin uudelleen.",
-      "data-load-no-data": "Koulutustietoja ei löydy tai sinulla ei ole oikeuksia tietojen katseluun.",
       "data-loaded": "Tiedot ladattu.",
-      "data-loading": "Ladataan tietoja",
+      "data-load-failed": "Tietojen lataaminen epäonnistui. Yritä myöhemmin uudelleen.",
+      "data-loading": "Ladataan tietoja...",
+      "data-load-no-data": "Koulutustietoja ei löydy tai sinulla ei ole oikeuksia tietojen katseluun.",
       "description": "Tässä näkymässä voit valita, mitkä koulutukset haluat tuoda. Tuonnin jälkeen voit muokata ja täydentää tietoja Koulutukseni-näkymässä.",
       "education-title": "Koulutukset",
       "error-title": "Tietojen tuonti epäonnistui",
@@ -179,7 +187,8 @@
       "range": "Kesto voi vaihdella {{min}} ja {{max}} välillä.",
       "years-and-months": "{{years}} ja {{months}}"
     },
-    "education-characteristics": "Koulutuksen erityispiirteitä",
+    "education-characteristics": "Koulutuksen erityispiirteet",
+    "loading-educations": "Ladataan koulutuksia…",
     "of-educations": "ilmoitetuista koulutuksista.",
     "open-educations": "Avoimet koulutukset",
     "opintopolku": {
@@ -237,7 +246,7 @@
       "description-2": "Kun olet tunnistanut osaamisesi ja kiinnostuksen kohteesi, palvelu ehdottaa sinulle sopivia työ- ja koulutusmahdollisuuksia. Saat myös lisätietoa esimerkiksi alan työtilanteesta ja vaatimuksista.",
       "list-item-1": "Voit käyttää palvelua joko kirjautuneena tai kirjautumatta.",
       "list-item-2": "Ilman kirjautumista voit löytää osaamiseesi ja kiinnostuksiisi sopivia työ- ja koulutusmahdollisuuksia. Tietosi eivät tallennu palveluun.",
-      "list-item-3": "Kirjautuneena käyttäjänä luot itsellesi osaamisprofiilin, johon voit tuoda tietoja Työmarkkinatorin työnhakuprofiilista ja opintosuorituksia Oma Opintopolusta. Osaamisprofiilin avulla voit tehdä osaamisesi näkyväksi sekä asettaa tavoitteita ja tehdä suunnitelmia niiden saavuttamiseksi.",
+      "list-item-3": "Kirjautuneena käyttäjänä luot itsellesi osaamisprofiilin, johon voit tuoda tietoja CV:stä, Työmarkkinatorin työnhakuprofiilista ja opintosuorituksia Oma Opintopolusta. Osaamisprofiilin avulla voit tehdä osaamisesi näkyväksi sekä asettaa tavoitteita ja tehdä suunnitelmia niiden saavuttamiseksi.",
       "title": "Miten käytät Oma Osaamispolkua"
     },
     "need-personal-guidance": "Tarvitsetko henkilökohtaista ohjausta?",
@@ -354,6 +363,7 @@
   },
   "job-opportunities": "Työmahdollisuudet",
   "job-opportunity": {
+    "advertisement-range": "Tiedon muodostamiseen on käytetty työpaikkailmoituksia vuosilta 2024-2026",
     "competences": {
       "description": "Olemme tunnistaneet työmahdollisuuden kautta saatavia osaamisia.",
       "title": "Osaamiset"
@@ -371,6 +381,8 @@
     },
     "job-advertisement-characteristics": "Työpaikkailmoitusten erityispiirteet",
     "job-advertisement-characteristics-description": "Tiedon muodostamiseen on käytetty työmarkkinatorin työpaikkailmoituksia vuosilta 2021–2024.",
+    "missing-data": "Tieto puuttuu",
+    "monthly-gross-income": "Kuukauden bruttotulot ammattiryhmällä",
     "most-common-job-tasks": {
       "title": "Yleisimmät työtehtävät"
     },
@@ -386,6 +398,7 @@
       "title": "Palkkatiedot"
     },
     "supply-and-demand": {
+      "Alitarjonta": "Työvoimapula",
       "Kohtaanto-ongelma": "Kohtaanto-ongelma",
       "Tasapaino": "Tasapaino",
       "Työvoimapula": "Työvoimapula",
@@ -620,6 +633,7 @@
     },
     "koski-import": {
       "button-label": "Tuo koulutushistoria Opintopolusta",
+      "competences-identifying": "Voit tuoda lisää koulutuksia, kun aiemmin tuotujen koulutusten osaamiset on tunnistettu.",
       "description": "Voit tuoda valtakunnallisiin opinto-, koulutus- ja tutkintorekistereihin tallennettuja koulutushistoriatietojasi osaksi Oma Osaamispolkua.",
       "result-info": "Tuonnin valmistuttua löydät tietosi <EducationHistoryLink>koulutukset</EducationHistoryLink>-sivulta",
       "title": "Tuo koulutushistoriasi Opintopolusta"
@@ -792,7 +806,7 @@
         "title": "Aseta tavoitteita ja tee suunnitelmia"
       },
       "inActiveTag": "Huomioitavaa",
-      "inActiveTagTooltip": "Palvelun ehdottama sisältö on päivitetty, minkä seurauksena tallentamasi työmahdollisuuden tai ammatin kuvaus on voinut muuttua. Voit silti käyttää suosikiksi tallennettua tietoa tavoitteen muodostamiseen. <CustomLink>Suorita haku suosikin otsikolla</CustomLink>, mikäli haluat tallentaa ajatasaisen tiedon suosikkeihin",
+      "inActiveTagTooltip": "Palvelun ehdottama sisältö on päivitetty, minkä seurauksena tallentamasi työmahdollisuuden tai ammatin kuvaus on voinut muuttua. Voit silti käyttää suosikiksi tallennettua tietoa tavoitteen muodostamiseen. <br><br> Tarkista samankaltaiset mahdollisuudet siirtymällä mahdollisuussivun kohtaan \"Samankaltaiset mahdollisuudet\" tai <CustomLink>suorita haku suosikin otsikolla</CustomLink> ja tallenna uusi versio suosikkeihisi.",
       "job-and-education-opportunities": "Koulutus- ja työmahdollisuudet",
       "link-to-opportunities": "Löydä mahdollisuuksia",
       "show-filters": "Näytä suodattimet",
