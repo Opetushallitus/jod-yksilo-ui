@@ -140,7 +140,7 @@ const OpportunityDetails = ({
           showAiInfoInTitle={showAiInfoInTitle}
         />
         {/* Action bar */}
-        <div className="my-6 flex flex-wrap items-start gap-3 md:mt-7 md:mb-8 print:hidden">
+        <div className="my-5 flex flex-wrap items-start gap-3 sm:my-6 print:hidden">
           {isActiveOpportunity === false && <InActiveTag name={title} />}
           <div className="ml-auto flex flex-col items-end gap-3 sm:flex-row sm:justify-end">
             <FavoriteToggle
