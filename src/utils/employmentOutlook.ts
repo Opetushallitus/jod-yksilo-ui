@@ -1,7 +1,5 @@
 import type { TFunction } from 'i18next';
 
-import { NOT_AVAILABLE_LABEL } from '@/constants';
-
 export const getEmploymentOutlookLabel = (kohtaanto: string | undefined, t: TFunction): string => {
   switch (kohtaanto) {
     case 'Työvoimapula':
@@ -13,6 +11,6 @@ export const getEmploymentOutlookLabel = (kohtaanto: string | undefined, t: TFun
     case 'Ylitarjonta':
       return t('job-opportunity.supply-and-demand.Ylitarjonta');
     default:
-      return NOT_AVAILABLE_LABEL;
+      return t('job-opportunity.missing-data');
   }
 };
