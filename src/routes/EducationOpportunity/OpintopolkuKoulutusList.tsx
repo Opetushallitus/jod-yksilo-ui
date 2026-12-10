@@ -179,7 +179,8 @@ export const OpintopolkuKoulutusList = ({
   }, [fetchedKoulutukset.length, oids.length, loading, fetchMore]);
 
   return fetchedKoulutukset.length > 0 || loading ? (
-    <div className="mt-9 flex flex-col gap-4 border-t-2 border-border-gray pt-7">
+    <div className="mt-9 flex flex-col gap-4">
+      <h3 className="text-heading-2-mobile sm:text-heading-2">{t('education-opportunity.open-educations')}</h3>
       {displayedKoulutukset.map((koulutus) => (
         <OpintopolkuKoulutus key={koulutus.oid} {...koulutus} />
       ))}
