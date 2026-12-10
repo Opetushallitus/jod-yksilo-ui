@@ -3,13 +3,12 @@ import { useTranslation } from 'react-i18next';
 import { useLoaderData } from 'react-router';
 import { useShallow } from 'zustand/shallow';
 
-import { Button, useMediaQueries } from '@jod/design-system';
-import { JodOpenInNew } from '@jod/design-system/icons';
+import { useMediaQueries } from '@jod/design-system';
 
-import opintopolkuLogo from '@/../assets/opintopolku.svg';
 import { CompareCompetencesTable } from '@/components/CompareTable/CompareCompetencesTable';
 import { CounselingCard } from '@/components/CounselingCard/CounselingCard';
 import { EducationJakaumaList } from '@/components/JakaumaList/JakaumaList';
+import { OpenEducationsCard } from '@/components/OpenEducationsCard/OpenEducationsCard';
 import OpportunityDetails, { type OpportunityDetailsSection } from '@/components/OpportunityDetails/OpportunityDetails';
 import { RateContent } from '@/components/RateContent/RateContent';
 import { RelatedOpportunities } from '@/components/RelatedOpportunities/RelatedOpportunities';
@@ -19,7 +18,6 @@ import type { JakaumaKey } from '@/routes/types';
 import { useIsLoggedIn } from '@/stores/useSessionManagerStore';
 import { useToolStore } from '@/stores/useToolStore';
 import { getLocalizedText, normalizeMultilineText } from '@/utils';
-import { getLinkTo } from '@/utils/routeUtils';
 
 import { OpintopolkuKoulutusList } from './OpintopolkuKoulutusList';
 import { getDurationText } from './utils';
@@ -40,10 +38,7 @@ const EducationOpportunity = () => {
   const isLoggedIn = useIsLoggedIn();
   const { kuvaus, kesto, koulutukset, aktiivinen } = koulutusmahdollisuus;
   const { sm, lg } = useMediaQueries();
-  const {
-    t,
-    i18n: { language },
-  } = useTranslation();
+  const { t } = useTranslation();
   const { isPrd } = useEnvironment();
   const kartoitetutKiinnostuksetUris = useToolStore(
     useShallow((state) =>
@@ -61,14 +56,6 @@ const EducationOpportunity = () => {
           ?.osuus,
       })),
     [osaamiset, kartoitetutKiinnostuksetUris, profiiliKiinnostuksetUris, koulutusmahdollisuus.jakaumat],
-  );
-
-  const title = getLocalizedText(koulutusmahdollisuus.otsikko);
-  const opintopolkuUrl = React.useMemo(
-    () =>
-      new URL(encodeURI(`https://${isPrd ? 'opintopolku.fi' : 'testiopintopolku.fi'}/konfo/${language}/haku/${title}`))
-        .href,
-    [language, title, isPrd],
   );
 
   const durationText = getDurationText(kesto);
@@ -147,21 +134,7 @@ const EducationOpportunity = () => {
       showNavTitle: false,
       content: (
         <div className="mb-9 flex w-full flex-col" data-testid="education-opportunity-opintopolku-section">
-          <div className="mb-7 flex h-9 items-center bg-[#397B0F] pl-4">
-            <img src={opintopolkuLogo} alt={t('education-opportunity.opintopolku.banner-alt-text')} className="h-6" />
-          </div>
-          <h3 className="mb-4 text-heading-2">{t('education-opportunity.opintopolku.title')}</h3>
-          <p>{t('education-opportunity.opintopolku.description')}</p>
-          <div className="mt-7">
-            <Button
-              testId="education-opportunity-open-opintopolku"
-              size="sm"
-              label={t('education-opportunity.opintopolku.button-label')}
-              icon={<JodOpenInNew ariaLabel={t('common:external-link')} />}
-              iconSide="right"
-              linkComponent={getLinkTo(opintopolkuUrl, { useAnchor: true, target: '_blank' })}
-            />
-          </div>
+          <OpenEducationsCard searchTerm={getLocalizedText(koulutusmahdollisuus.otsikko)} />
           <OpintopolkuKoulutusList koulutukset={koulutukset} />
         </div>
       ),
