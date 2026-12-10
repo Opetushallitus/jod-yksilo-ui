@@ -3,10 +3,9 @@ import { Trans, useTranslation } from 'react-i18next';
 import { Link, useLoaderData } from 'react-router';
 import { useShallow } from 'zustand/shallow';
 
-import { Button, useMediaQueries } from '@jod/design-system';
+import { useMediaQueries } from '@jod/design-system';
 import { JodOpenInNew } from '@jod/design-system/icons';
 
-import tmtLogo from '@/../assets/tyomarkkinatori.svg';
 import { components } from '@/api/schema';
 import { AiInfo } from '@/components/AiInfo/AiInfo';
 import { CompareCompetencesTable } from '@/components/CompareTable/CompareCompetencesTable';
@@ -15,6 +14,7 @@ import { JobJakaumaList } from '@/components/JakaumaList/JakaumaList';
 import OpportunityDetails, { type OpportunityDetailsSection } from '@/components/OpportunityDetails/OpportunityDetails';
 import { RateContent } from '@/components/RateContent/RateContent';
 import { RelatedOpportunities } from '@/components/RelatedOpportunities/RelatedOpportunities';
+import { TMTCard } from '@/components/TMTCard/TMTCard';
 import { NOT_AVAILABLE_LABEL } from '@/constants';
 import Suomi from '@/routes/JobOpportunity/Suomi.tsx';
 import { useIsLoggedIn } from '@/stores/useSessionManagerStore';
@@ -22,7 +22,6 @@ import { useToolStore } from '@/stores/useToolStore';
 import { getLocalizedText, getTranslation, hashString, normalizeMultilineText } from '@/utils';
 import { getEducationCodesetValues } from '@/utils/codes/codes.ts';
 import { getEmploymentOutlookLabel } from '@/utils/employmentOutlook';
-import { getLinkTo } from '@/utils/routeUtils';
 
 import type { LoaderData } from './loader';
 
@@ -198,16 +197,6 @@ const JobOpportunity = () => {
           .split('\n')
           .sort((a: string, b: string) => a.localeCompare(b))
       : [];
-
-  const tmtUrl = React.useMemo(() => {
-    const url = new URL(t('job-opportunity.tyomarkkinatori.url'));
-
-    if (ammattiryhma?.koodi) {
-      url.searchParams.set('in', ammattiryhma.koodi);
-    }
-
-    return url.href;
-  }, [ammattiryhma, t]);
 
   const kohtaanto = getEmploymentOutlookLabel(tyomahdollisuus?.ammattiryhma?.kohtaanto, t);
 
@@ -461,21 +450,7 @@ const JobOpportunity = () => {
       showNavTitle: false,
       content: (
         <div className="mb-9 flex w-full flex-col" data-testid="job-opportunity-tmt-section">
-          <div className="mb-7 flex h-9 items-center bg-[#442496] pl-4">
-            <img src={tmtLogo} alt={t('job-opportunity.tyomarkkinatori.banner-alt-text')} className="h-7" />
-          </div>
-          <h3 className="mb-4 text-heading-2">{t('job-opportunity.tyomarkkinatori.title')}</h3>
-          <p>{t('job-opportunity.tyomarkkinatori.description')}</p>
-          <div className="mt-7">
-            <Button
-              testId="job-opportunity-open-tyomarkkinatori"
-              size="sm"
-              label={t('job-opportunity.tyomarkkinatori.button-label')}
-              icon={<JodOpenInNew ariaLabel={t('common:external-link')} />}
-              iconSide="right"
-              linkComponent={getLinkTo(tmtUrl, { useAnchor: true, target: '_blank' })}
-            />
-          </div>
+          <TMTCard ammattiryhmaKoodi={ammattiryhma?.koodi} />
         </div>
       ),
     },
