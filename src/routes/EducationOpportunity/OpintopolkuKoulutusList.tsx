@@ -55,7 +55,7 @@ const OpintopolkuKoulutus = ({ oid, title, description, credits, creditUnit }: O
   const plainDescription = stripHtmlTags(description);
 
   return (
-    <div className="flex flex-col gap-5 rounded-md border-t-5 border-[#397B0F] bg-white p-7 text-primary-gray">
+    <div className="relative flex flex-col gap-5 overflow-hidden rounded-md bg-white p-7 text-primary-gray before:absolute before:inset-x-0 before:top-0 before:h-[5px] before:bg-[#397B0F]">
       <h2 className="text-heading-2 hover:text-accent">
         <a
           href={`https://opintopolku.fi/konfo/${i18n.language}/koulutus/${oid}`}
