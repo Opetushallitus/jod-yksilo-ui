@@ -202,13 +202,15 @@ const JakaumaList = ({ name, jakaumat, codesetValues, type }: JakaumaListProps) 
         </div>
       ) : (
         <div>
-          <ul className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-heading-2-mobile text-accent sm:text-heading-2">
+          <ul className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
             {jakauma.arvot.map((arvo) => (
               <li key={arvo.arvo} className="contents">
-                <span data-testid={`${name}-distribution-${arvo.arvo}-percentage`}>{Math.round(arvo.osuus)}%</span>
+                <span data-testid={`${name}-distribution-${arvo.arvo}-percentage`} className="text-body-lg text-accent">
+                  {Math.round(arvo.osuus)}%
+                </span>
                 <span
                   data-testid={`${name}-distribution-${arvo.arvo}-label`}
-                  className="wrap-anywhere hyphens-auto first-letter:capitalize"
+                  className="font-arial text-body-md wrap-anywhere hyphens-auto first-letter:capitalize"
                   lang={language}
                 >
                   {getDisplayValue(arvo.arvo)}
