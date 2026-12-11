@@ -55,8 +55,8 @@ const OpintopolkuKoulutus = ({ oid, title, description, credits, creditUnit }: O
   const plainDescription = stripHtmlTags(description);
 
   return (
-    <div className="relative flex flex-col gap-5 overflow-hidden rounded-md bg-white p-7 text-primary-gray before:absolute before:inset-x-0 before:top-0 before:h-[5px] before:bg-[#397B0F]">
-      <h2 className="text-heading-2 hover:text-accent">
+    <li className="relative flex flex-col gap-5 overflow-hidden rounded-md bg-white p-7 text-primary-gray before:absolute before:inset-x-0 before:top-0 before:h-[5px] before:bg-[#397B0F]">
+      <h4 className="text-heading-2 hover:text-accent">
         <a
           href={`https://opintopolku.fi/konfo/${i18n.language}/koulutus/${oid}`}
           target="_blank"
@@ -66,7 +66,7 @@ const OpintopolkuKoulutus = ({ oid, title, description, credits, creditUnit }: O
           &nbsp;
           <JodOpenInNew ariaLabel={t('common:external-link')} className="mb-1 inline-flex align-middle" />
         </a>
-      </h2>
+      </h4>
       <p className="line-clamp-3 font-arial text-body-md whitespace-pre-line text-primary-gray">{plainDescription}</p>
       {credits && (
         <div className="flex items-center gap-2 text-secondary-gray">
@@ -76,7 +76,7 @@ const OpintopolkuKoulutus = ({ oid, title, description, credits, creditUnit }: O
           </span>
         </div>
       )}
-    </div>
+    </li>
   );
 };
 
@@ -88,12 +88,16 @@ export const OpintopolkuKoulutusList = ({
   koulutukset: components['schemas']['KoulutusmahdollisuusFullDto']['koulutukset'];
 }) => {
   const { t } = useTranslation();
+  const headingId = React.useId();
 
   const [fetchedKoulutukset, setFetchedKoulutukset] = React.useState<OpintopolkuKoulutusProps[]>([]);
   const [loading, setLoading] = React.useState(false);
   const [page, setPage] = React.useState(1);
   const nextIndexRef = React.useRef(0);
   const fetchIdRef = React.useRef(0);
+  const listRef = React.useRef<HTMLUListElement>(null);
+  // Index of the item to move focus to once "show more" has rendered the next page
+  const focusIndexRef = React.useRef<number | null>(null);
 
   const oids = React.useMemo(
     () => koulutukset?.map((koulutus) => koulutus.oid).filter((oid): oid is string => !!oid) ?? [],
@@ -156,6 +160,8 @@ export const OpintopolkuKoulutusList = ({
 
   const handleShowMore = React.useCallback(() => {
     const newPage = page + 1;
+    // The button is removed while loading and after the last page, so move focus to the first new item instead
+    focusIndexRef.current = PAGE_SIZE * page;
     setPage(newPage);
     // Fetch more if we don't have enough items for the next page + 1 to check hasMore
     const neededCount = PAGE_SIZE * newPage + 1;
@@ -165,8 +171,18 @@ export const OpintopolkuKoulutusList = ({
   }, [page, fetchedKoulutukset.length, oids.length, fetchMore]);
 
   React.useEffect(() => {
+    if (loading || focusIndexRef.current === null) return;
+    const links = listRef.current?.querySelectorAll<HTMLAnchorElement>(':scope > li h4 a');
+    if (!links?.length) return;
+    // If some of the fetched items failed, there may be fewer new items than expected
+    links[Math.min(focusIndexRef.current, links.length - 1)].focus();
+    focusIndexRef.current = null;
+  }, [loading, displayedKoulutukset.length]);
+
+  React.useEffect(() => {
     fetchIdRef.current++;
     nextIndexRef.current = 0;
+    focusIndexRef.current = null;
     setFetchedKoulutukset([]);
     setPage(1);
     setLoading(false);
@@ -180,12 +196,22 @@ export const OpintopolkuKoulutusList = ({
 
   return fetchedKoulutukset.length > 0 || loading ? (
     <div className="mt-9 flex flex-col gap-4">
-      <h3 className="text-heading-2-mobile sm:text-heading-2">{t('education-opportunity.open-educations')}</h3>
-      {displayedKoulutukset.map((koulutus) => (
-        <OpintopolkuKoulutus key={koulutus.oid} {...koulutus} />
-      ))}
+      <h3 id={headingId} className="text-heading-2-mobile sm:text-heading-2">
+        {t('education-opportunity.open-educations')}
+      </h3>
+      {/* Safari drops list semantics when list-style is none, so the role is needed */}
+      {/* oxlint-disable-next-line jsx_a11y/no-redundant-roles */}
+      <ul ref={listRef} role="list" aria-labelledby={headingId} className="flex flex-col gap-4">
+        {displayedKoulutukset.map((koulutus) => (
+          <OpintopolkuKoulutus key={koulutus.oid} {...koulutus} />
+        ))}
+      </ul>
+      {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- <output> is not reliably exposed as a live region */}
+      <div role="status" aria-live="polite" className="sr-only">
+        {loading ? t('education-opportunity.loading-educations') : ''}
+      </div>
       {loading && (
-        <div className="flex justify-center" role="presentation">
+        <div className="flex justify-center">
           <Spinner size={32} color="accent" />
         </div>
       )}

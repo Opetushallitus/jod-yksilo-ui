@@ -180,6 +180,7 @@
       "years-and-months": "{{years}} ja {{months}}"
     },
     "education-characteristics": "Koulutuksen erityispiirteitä",
+    "loading-educations": "Ladataan koulutuksia…",
     "of-educations": "ilmoitetuista koulutuksista.",
     "open-educations": "Avoimet koulutukset",
     "opintopolku": {
