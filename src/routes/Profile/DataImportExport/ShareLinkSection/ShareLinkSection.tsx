@@ -113,10 +113,18 @@ const ShareLinkSection = ({ className }: ShareLinkSectionProps) => {
                 description: t('preferences.share.delete-confirm-description'),
                 confirmText: t('common:delete'),
                 onConfirm: async () => {
-                  await client.DELETE('/api/profiili/jakolinkki/{id}', {
-                    params: { path: { id: linkki.id! } },
-                  });
-                  deleteLocalJakolinkki(linkki.id!);
+                  try {
+                    const { response } = await client.DELETE('/api/profiili/jakolinkki/{id}', {
+                      params: { path: { id: linkki.id! } },
+                    });
+                    // On HTTP errors the link is kept and toastMiddleware shows the error toast
+                    if (response.ok) {
+                      deleteLocalJakolinkki(linkki.id!);
+                    }
+                  } catch (err) {
+                    console.error('Failed to delete share link: ', err);
+                    toast.error(t('toast.delete-failed'));
+                  }
                 },
                 testId: 'share-link-section-delete-dialog',
               };
