@@ -41,7 +41,9 @@ export const TagAreas = ({
   const suggestedTagsId = React.useId();
   const addedTagsId = React.useId();
   const selectedTagsContainerRef = React.useRef<HTMLDivElement>(null); // For animation target
-  const [skillsToAdd, setSkillsToAdd] = React.useState<string[]>([]);
+
+  // A clicked tag stays in the suggestions until the selected ones are filtered out of them
+  const isAdded = (id: string) => value.some((val) => val.id === id);
 
   const {
     ref: suggestedTagsRef,
@@ -107,9 +109,7 @@ export const TagAreas = ({
                   label={getLocalizedText(ehdotettuOsaaminen.nimi)}
                   tooltip={
                     // Do not show tooltip if user has clicked to add the skill
-                    skillsToAdd.includes(ehdotettuOsaaminen.id)
-                      ? undefined
-                      : getLocalizedText(ehdotettuOsaaminen.kuvaus)
+                    isAdded(ehdotettuOsaaminen.id) ? undefined : getLocalizedText(ehdotettuOsaaminen.kuvaus)
                   }
                   screenReaderTooltip={t('description-for', {
                     description: getLocalizedText(ehdotettuOsaaminen.kuvaus),
@@ -118,13 +118,12 @@ export const TagAreas = ({
                     mode === 'osaamiset' ? OSAAMINEN_COLOR_MAP[sourceType] : OSAAMINEN_COLOR_MAP['KIINNOSTUS']
                   }
                   onClick={(e) => {
-                    if (ehdotettuOsaaminen.id && value.find((val) => val.id === ehdotettuOsaaminen.id)) {
+                    if (isAdded(ehdotettuOsaaminen.id)) {
                       return; // Prevent adding duplicates by rapid clicking
                     }
 
                     setResultChangeReason('user');
                     setLastSuggestedTagClickedIndex(index);
-                    skillsToAdd.push(ehdotettuOsaaminen.id);
 
                     // Call onChange before animation, otherwise only the first value will be added when selecting competences rapidly.
                     // To compensate, animation delay is added in AddedTags component.
@@ -139,9 +138,7 @@ export const TagAreas = ({
                     ]);
 
                     if (useAnimations) {
-                      animateElementToTarget(e.currentTarget, selectedTagsContainerRef.current!, () => {
-                        setSkillsToAdd((prev) => prev.filter((id) => id !== ehdotettuOsaaminen.id));
-                      });
+                      animateElementToTarget(e.currentTarget, selectedTagsContainerRef.current!);
                     }
                   }}
                   variant="selectable"

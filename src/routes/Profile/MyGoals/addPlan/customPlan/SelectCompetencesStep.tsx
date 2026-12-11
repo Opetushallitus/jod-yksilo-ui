@@ -19,7 +19,6 @@ const SelectCompetencesStep = () => {
   const requiredTagsId = React.useId();
   const addedTagsId = React.useId();
   const selectedTagsContainerRef = React.useRef<HTMLDivElement>(null); // For animation target
-  const [skillsToAdd, setSkillsToAdd] = React.useState<string[]>([]);
   const [filteredVaaditutOsaamiset, setFilteredVaaditutOsaamiset] = React.useState<
     components['schemas']['OsaaminenDto'][]
   >([]);
@@ -34,6 +33,9 @@ const SelectCompetencesStep = () => {
     control,
     name: 'osaamiset',
   });
+
+  // A clicked tag stays in the required competences until the selected ones are filtered out of them
+  const isAdded = (uri: string) => valitutOsaamiset.some((val) => val.uri === uri);
 
   React.useEffect(() => {
     setFilteredVaaditutOsaamiset([
@@ -94,17 +96,19 @@ const SelectCompetencesStep = () => {
               <li key={o.uri} className="max-w-full">
                 <Tag
                   onClick={(e) => {
-                    skillsToAdd.push(o.uri);
+                    if (isAdded(o.uri)) {
+                      return; // Prevent adding duplicates by rapid clicking
+                    }
                     append(o);
                     setLastRequiredTagClickedIndex(index);
-                    animateElementToTarget(e.currentTarget, selectedTagsContainerRef.current!, () => {
-                      setSkillsToAdd((prev) => prev.filter((uri) => uri !== o.uri));
-                    });
+                    if (!reduceMotion) {
+                      animateElementToTarget(e.currentTarget, selectedTagsContainerRef.current!);
+                    }
                   }}
                   label={getLocalizedText(o.nimi)}
                   tooltip={
                     // Do not show tooltip if user has clicked to add the skill
-                    skillsToAdd.includes(o.uri) ? undefined : getLocalizedText(o.kuvaus)
+                    isAdded(o.uri) ? undefined : getLocalizedText(o.kuvaus)
                   }
                   screenReaderTooltip={t('description-for', { description: getLocalizedText(o.kuvaus) })}
                   variant="selectable"
