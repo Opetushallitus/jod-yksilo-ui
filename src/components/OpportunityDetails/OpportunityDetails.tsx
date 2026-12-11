@@ -133,6 +133,12 @@ const OpportunityDetails = ({
     >
       {title ? <title>{title}</title> : null}
       <div className="px-5 sm:px-6 lg:pr-0">
+        {!lg && (
+          <div className="mb-6">
+            <PageNavigation menuSection={menuSection} activeIndicator="dot" collapsed />
+          </div>
+        )}
+
         <OpportunityHeader
           title={title}
           mahdollisuusTyyppi={mahdollisuusTyyppi}
@@ -186,12 +192,6 @@ const OpportunityDetails = ({
             )}
           </div>
         </div>
-
-        {!lg && (
-          <div className="mb-8">
-            <PageNavigation menuSection={menuSection} activeIndicator="dot" collapsed />
-          </div>
-        )}
         {/* Sections */}
         {!!data &&
           sections.filter(filterDevSections).map((section) => (
