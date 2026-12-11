@@ -125,7 +125,7 @@ const ActionsSection = ({
   return nothingToShow ? (
     <></>
   ) : (
-    <div className={cx('flex flex-row items-center justify-between sm:mb-3', className)}>
+    <div className={cx('flex flex-row items-center justify-between sm:mb-2', className)}>
       {isActiveOpportunity === false && <InActiveTag name={name} />}
       {hasMatchInfo ? (
         <div
@@ -219,7 +219,7 @@ export const OpportunityCardWrapper = ({
 
   const content = (
     <>
-      <p className="font-arial text-body-md-mobile sm:text-body-md">{description}</p>
+      <p className="mb-3 font-arial text-body-md-mobile sm:text-body-md">{description}</p>
       <div className="flex flex-col gap-3">{children}</div>
     </>
   );
@@ -247,7 +247,7 @@ export const OpportunityCardWrapper = ({
   return (
     <Component
       className={cx(
-        'flex flex-col gap-y-4 rounded bg-white p-5 sm:p-6',
+        'flex flex-col gap-y-3 rounded bg-white px-5 pt-5 pb-6',
         // The focus ring of the title link is around the whole card
         'outline-offset-2 has-[[data-testid=opportunity-card-title-link]:focus-visible]:outline-2 has-[[data-testid=opportunity-card-title-link]:focus-visible]:outline-accent has-[[data-testid=opportunity-card-title-link]:focus-visible]:outline-solid',
         borderClassName ?? 'shadow-border',
@@ -385,17 +385,19 @@ const OpportunityCardHeader = ({
     );
   }
   return (
-    <div className="flex flex-row">
-      <div
-        className={`flex aspect-square size-8 items-center justify-center rounded-full text-white ${bgColorClassName} print:hidden`}
-        aria-hidden
-      >
-        {from === 'goal' ? <JodFlag /> : <TitleIcon mahdollisuusAlityyppi={mahdollisuusAlityyppi} />}
+    <div className="flex flex-col">
+      <div className="flex flex-row">
+        <div
+          className={`flex aspect-square size-8 items-center justify-center rounded-full text-white ${bgColorClassName} print:hidden`}
+          aria-hidden
+        >
+          {from === 'goal' ? <JodFlag /> : <TitleIcon mahdollisuusAlityyppi={mahdollisuusAlityyppi} />}
+        </div>
+        <div className="ml-4 flex flex-col justify-center">
+          <OpportunityType mahdollisuusAlityyppi={mahdollisuusAlityyppi} />
+        </div>
       </div>
-      <div className="ml-4 flex flex-col justify-center">
-        <OpportunityType mahdollisuusAlityyppi={mahdollisuusAlityyppi} />
-        {titleContent}
-      </div>
+      <div className="mt-2">{titleContent}</div>
     </div>
   );
 };
