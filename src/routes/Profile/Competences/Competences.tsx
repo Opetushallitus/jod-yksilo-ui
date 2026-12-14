@@ -10,6 +10,7 @@ import { InfoBox } from '@/components/InfoBox/InfoBox';
 import { FilterButton } from '@/components/MobileFilterButton/MobileFilterButton';
 import { useInitializeFilters } from '@/hooks/useInitializeFilters';
 import { useSessionGuardedAction } from '@/hooks/useSessionGuardedAction';
+import type { LangCode } from '@/i18n/config';
 import { Filters } from '@/routes/Profile/Competences/Filters';
 import { GroupByAlphabet } from '@/routes/Profile/Competences/GroupByAlphabet';
 import { GroupBySource } from '@/routes/Profile/Competences/GroupBySource';
@@ -30,7 +31,7 @@ const Competences = () => {
   } = useTranslation();
   const title = t('profile.competences.title');
   const [groupBy, setGroupBy] = React.useState<string>(GROUP_BY_SOURCE);
-  const locale = language as 'fi' | 'sv';
+  const locale = language as LangCode;
   const [showFilters, setShowFilters] = React.useState(false);
   const { lg } = useMediaQueries();
   const guardedAction = useSessionGuardedAction();

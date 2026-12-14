@@ -1,4 +1,5 @@
 import { components } from '@/api/schema';
+import type { LangCode } from '@/i18n/config';
 
 export const GROUP_BY_SOURCE = 'GROUP_BY_SOURCE';
 export const GROUP_BY_ALPHABET = 'GROUP_BY_ALPHABET';
@@ -22,7 +23,7 @@ export interface FiltersType {
 export interface GroupByProps {
   filters: FiltersType;
   filterKeys: (keyof FiltersType)[];
-  locale: 'fi' | 'sv';
+  locale: LangCode;
   osaamiset: components['schemas']['YksilonOsaaminenDto'][];
   isOsaaminenVisible: (key: CompetenceSourceType, id?: string) => boolean;
 }
