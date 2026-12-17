@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLoaderData } from 'react-router';
@@ -5,17 +6,20 @@ import { useLoaderData } from 'react-router';
 import { Button, EmptyState, MainLayout, Tag, useMediaQueries } from '@jod/design-system';
 
 import { client } from '@/api/client';
+import { withYksiloContext } from '@/auth';
 import { Breadcrumb } from '@/components';
 import { ESCO_OCCUPATION_PREFIX } from '@/constants';
 import { useArrowKeyControls } from '@/hooks/useArrowKeyControls';
 import { useModal } from '@/hooks/useModal';
 import { useSessionGuardedAction } from '@/hooks/useSessionGuardedAction';
 import EditKiinnostusModal from '@/routes/Profile/Interests/EditKiinnostusModal';
+import { HydrateFallback } from '@/routes/Root/HydrateFallback';
 import { getLocalizedText, sortByProperty } from '@/utils';
 
 import { ProfileNavigationList, ProfileSectionTitle } from '../components';
 import { FreeFormTextInputBlock } from '../components/FreeFormTextInputBlock';
 import { ToolCard } from '../components/ToolCard';
+import loader from './loader';
 
 const Interests = () => {
   const {
@@ -158,3 +162,9 @@ const Interests = () => {
 };
 
 export default Interests;
+
+export const clientLoader = withYksiloContext(loader);
+
+export { HydrateFallback };
+
+export const handle = { title: (t: TFunction) => t('profile.interests.title') };

@@ -1,6 +1,6 @@
 import type { components } from '../src/api/schema';
 import type { OpintopolkuKoulutusResponse } from '../src/utils/opintopolku';
-import { competences, educationCompetences, freetimeCompetences } from './data';
+import { competences, educationCompetences, freetimeCompetences } from './data.ts';
 
 type Schemas = components['schemas'];
 
@@ -145,7 +145,8 @@ const tyomahdollisuus = (
     otsikko: text(otsikko),
     tiivistelma: text(`${otsikko} tekee monipuolisia tehtäviä.`),
     kuvaus: text(`${otsikko} on työmahdollisuus testejä varten.`),
-    tehtavat: text(`${otsikko}n tehtävät.`),
+    // Two tasks that sort differently in Finnish and in English.
+    tehtavat: text('Kerää tietoja.\nKäyttää laitteita.'),
     yleisetVaatimukset: text(`${otsikko}n vaatimukset.`),
     ammattiryhma: { uri: isco(ammattiryhma), mediaaniPalkka: 3000, kohtaanto: 'TASAPAINO' },
     aineisto,

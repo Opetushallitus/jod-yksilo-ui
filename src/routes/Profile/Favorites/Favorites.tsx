@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useShallow } from 'zustand/shallow';
@@ -13,12 +14,14 @@ import {
 } from '@jod/design-system';
 import { JodArrowRight } from '@jod/design-system/icons';
 
+import { withYksiloContext } from '@/auth';
 import { Breadcrumb, FilterList, OpportunityCard } from '@/components';
 import { MahdollisuusTyyppiFilter } from '@/components/MahdollisuusTyyppiFilter/MahdollisuusTyyppiFilter';
 import { FilterButton } from '@/components/MobileFilterButton/MobileFilterButton';
 import { usePaginationTranslations } from '@/hooks/usePaginationTranslations';
 import { useSessionGuardedAction } from '@/hooks/useSessionGuardedAction';
 import FavoritesOpportunityCardActionMenu from '@/routes/Profile/Favorites/FavoritesOpportunityCardMenu';
+import { HydrateFallback } from '@/routes/Root/HydrateFallback';
 import { getMahdollisuusAlityyppi } from '@/routes/Tool/utils';
 import type { MahdollisuusTyyppi } from '@/routes/types';
 import { useIsLoggedIn } from '@/stores/useSessionManagerStore';
@@ -28,6 +31,7 @@ import { getLinkTo } from '@/utils/routeUtils';
 
 import { ProfileNavigationList, ProfileSectionTitle } from '../components';
 import { getTypeSlug } from '../utils';
+import loader from './loader';
 
 const GoalsCard = ({ testId, className = '' }: { testId: string; className?: string }) => {
   const { t, i18n } = useTranslation();
@@ -350,3 +354,9 @@ const Favorites = () => {
 };
 
 export default Favorites;
+
+export const clientLoader = withYksiloContext(loader);
+
+export { HydrateFallback };
+
+export const handle = { title: (t: TFunction) => t('profile.favorites.title') };

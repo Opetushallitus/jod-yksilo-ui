@@ -1,5 +1,4 @@
 import i18n, { type InitOptions, type Resource } from 'i18next';
-import HttpBackend from 'i18next-http-backend';
 import { initReactI18next } from 'react-i18next';
 
 import commonEn from './common/en.json';
@@ -15,7 +14,8 @@ export type LangCode = 'fi' | 'sv' | 'en';
 export const supportedLanguageCodes: LangCode[] = ['fi', 'sv', 'en'];
 export const defaultLang = 'fi';
 
-const TRANSLATION_REQUEST_TIMEOUT_MS = 3000;
+export const namespaces = ['yksilo', 'common'];
+export const TRANSLATION_REQUEST_TIMEOUT_MS = 3000;
 
 export const langLabels = {
   en: 'In English',
@@ -29,42 +29,50 @@ const bundledResources: Record<string, Resource> = {
   sv: { common: commonSv, yksilo: yksiloSv },
 };
 
-await i18n
-  .use(HttpBackend)
-  .use(initReactI18next)
-  .init({
-    lng: defaultLang,
-    ns: ['yksilo', 'common'],
-    defaultNS: 'yksilo',
-    supportedLngs: supportedLanguageCodes,
-    fallbackLng: defaultLang,
-    preload: supportedLanguageCodes,
-    backend: {
-      loadPath: '/i18n/{{ns}}/{{lng}}.json',
-      // Cap how long a slow translation origin can delay startup; bundled translations are used after the timeout.
-      requestOptions: () =>
-        typeof AbortSignal.timeout === 'function'
-          ? { signal: AbortSignal.timeout(TRANSLATION_REQUEST_TIMEOUT_MS) }
-          : {},
-    },
-    interpolation: { escapeValue: false },
-    returnEmptyString: false,
-    saveMissing: false,
-    maxRetries: 0,
-    showSupportNotice: false,
-  } as InitOptions);
+void i18n.use(initReactI18next).init({
+  lng: defaultLang,
+  ns: namespaces,
+  defaultNS: 'yksilo',
+  supportedLngs: supportedLanguageCodes,
+  fallbackLng: defaultLang,
+  resources: bundledResources,
+  // Initialize synchronously, so that the server and the client render and hydrate without waiting.
+  initAsync: false,
+  interpolation: { escapeValue: false },
+  returnEmptyString: false,
+  saveMissing: false,
+  showSupportNotice: false,
+  react: {
+    // Re-render when the remote translations are added after hydration.
+    bindI18nStore: 'added',
+  },
+} as InitOptions);
 
-// Add bundled as fallback
-for (const lng of supportedLanguageCodes) {
-  for (const ns of ['yksilo', 'common']) {
-    i18n.addResourceBundle(
-      lng,
-      ns,
-      bundledResources[lng]?.[ns] ?? {},
-      true, // deep merge
-      false, // do not overwrite HTTP values
-    );
-  }
-}
+export const getLanguageFromPath = (pathname: string) => {
+  const lng = pathname.split('/')[2] as LangCode;
+  return supportedLanguageCodes.includes(lng) ? lng : defaultLang;
+};
+
+// The remote translations win over the bundled ones, and a failed or slow request leaves the bundled ones in use.
+export const loadRemoteTranslations = (
+  languages: LangCode[] = supportedLanguageCodes,
+  timeoutMs = TRANSLATION_REQUEST_TIMEOUT_MS,
+) =>
+  Promise.all(
+    languages.flatMap((lng) =>
+      namespaces.map(async (ns) => {
+        try {
+          const response = await fetch(`/i18n/${ns}/${lng}.json`, {
+            signal: AbortSignal.timeout(timeoutMs),
+          });
+          if (response.ok) {
+            i18n.addResourceBundle(lng, ns, await response.json(), true, true);
+          }
+        } catch {
+          // Keep the bundled translations.
+        }
+      }),
+    ),
+  );
 
 export default i18n;
