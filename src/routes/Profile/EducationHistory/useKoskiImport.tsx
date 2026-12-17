@@ -9,7 +9,7 @@ import { JodOpenInNew } from '@jod/design-system/icons';
 import { client } from '@/api/client';
 import { useEnvironment } from '@/hooks/useEnvironment';
 import { useModal } from '@/hooks/useModal';
-import { LogoutFormContext } from '@/routes/Root';
+import { LogoutFormContext } from '@/routes/Root/LogoutFormContext';
 
 import ImportKoulutusSummaryModal from './modals/ImportKoulutusSummaryModal';
 

@@ -38,9 +38,9 @@ export const formatDate = (date: Date, type: 'short' | 'medium' = 'short'): stri
  */
 export const getLocalizedText = (
   entry?: components['schemas']['LokalisoituTeksti'] | Record<string, string | undefined>,
+  lang: string = i18n.language,
 ): string => {
   if (!entry) return '';
-  const lang = i18n.language;
   const fallbackLang = i18n.options.fallbackLng as string | string[];
   const supportedLanguages = i18n.options.supportedLngs || [];
 

@@ -1,6 +1,6 @@
+import type { TFunction } from 'i18next';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { useLocation } from 'react-router';
 
 import { Button, MainLayout } from '@jod/design-system';
 import { JodArrowRight, JodOpenInNew } from '@jod/design-system/icons';
@@ -62,6 +62,12 @@ const LoginCard = ({
   </div>
 );
 
+const subscribeNothing = () => () => {};
+
+const getCallbackUrl = (): string | undefined => globalThis.history.state?.usr?.callbackUrl;
+
+const getDefaultCallbackUrl = () => undefined;
+
 const LoginPage = () => {
   const {
     t,
@@ -74,11 +80,11 @@ const LoginPage = () => {
   }, [expireSession]);
   const isMpassidEnabled = isFeatureEnabled('MPASSID');
 
-  const location = useLocation();
-  const state = location.state;
+  // The navigation state is not known when the page is rendered on the server.
+  const callbackUrl = React.useSyncExternalStore(subscribeNothing, getCallbackUrl, getDefaultCallbackUrl);
   const params = new URLSearchParams();
   params.set('lang', language);
-  params.set('callback', state?.callbackUrl ?? `/${language}/${t('slugs.profile.index')}/${t('slugs.profile.front')}`);
+  params.set('callback', callbackUrl ?? `/${language}/${t('slugs.profile.index')}/${t('slugs.profile.front')}`);
 
   const mpassidParams = new URLSearchParams(params);
   mpassidParams.set('method', 'mpassid');
@@ -164,3 +170,5 @@ const LoginPage = () => {
 };
 
 export default LoginPage;
+
+export const handle = { title: (t: TFunction) => t('login-to-service') };

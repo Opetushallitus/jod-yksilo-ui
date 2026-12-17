@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLoaderData } from 'react-router';
@@ -5,6 +6,7 @@ import { useLoaderData } from 'react-router';
 import { Button, MainLayout, Modal, useMediaQueries } from '@jod/design-system';
 
 import { client } from '@/api/client';
+import { withYksiloContext } from '@/auth';
 import { Breadcrumb } from '@/components';
 import { InfoBox } from '@/components/InfoBox/InfoBox';
 import { FilterButton } from '@/components/MobileFilterButton/MobileFilterButton';
@@ -13,12 +15,14 @@ import { useSessionGuardedAction } from '@/hooks/useSessionGuardedAction';
 import { Filters } from '@/routes/Profile/Competences/Filters';
 import { GroupByAlphabet } from '@/routes/Profile/Competences/GroupByAlphabet';
 import { GroupBySource } from '@/routes/Profile/Competences/GroupBySource';
+import { HydrateFallback } from '@/routes/Root/HydrateFallback';
 import { sortByProperty } from '@/utils';
 
 import { ProfileNavigationList, ProfileSectionTitle } from '../components';
 import { FreeFormTextInputBlock } from '../components/FreeFormTextInputBlock';
 import { ToolCard } from '../components/ToolCard';
 import { type CompetenceSourceType, GROUP_BY_ALPHABET, GROUP_BY_SOURCE } from './constants';
+import loader from './loader';
 import type { CompetencesLoaderData } from './loader';
 
 const Competences = () => {
@@ -192,3 +196,9 @@ const Competences = () => {
 };
 
 export default Competences;
+
+export const clientLoader = withYksiloContext(loader);
+
+export { HydrateFallback };
+
+export const handle = { title: (t: TFunction) => t('profile.competences.title') };

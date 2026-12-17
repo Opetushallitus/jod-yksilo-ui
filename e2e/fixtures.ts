@@ -4,6 +4,7 @@ import { FakeBackend } from './backend';
 
 interface Fixtures {
   backend: FakeBackend;
+  hydrationErrors: void;
   /** Opens a page under /yksilo/{lang} and accepts all cookies, like a returning user would have done. */
   open: (path?: string, lang?: 'fi' | 'sv' | 'en') => Promise<void>;
 }
@@ -33,6 +34,26 @@ export const test = base.extend<Fixtures>({
       await backend.install(page);
       await use(backend);
       expect(backend.unhandledRequests, 'Requests not handled by e2e/backend.ts').toEqual([]);
+    },
+    { auto: true },
+  ],
+  // React reports a mismatch with reportError, which Playwright raises as a pageerror; the production build only says "Minified React error #418".
+  hydrationErrors: [
+    async ({ page }, use) => {
+      const isHydrationError = (text: string) => /hydrat|Minified React error #(418|423|425)/i.test(text);
+      const errors: string[] = [];
+      page.on('console', (message) => {
+        if (message.type() === 'error' && isHydrationError(message.text())) {
+          errors.push(message.text());
+        }
+      });
+      page.on('pageerror', (error) => {
+        if (isHydrationError(error.message)) {
+          errors.push(error.message);
+        }
+      });
+      await use();
+      expect(errors, 'Hydration errors in the browser').toEqual([]);
     },
     { auto: true },
   ],

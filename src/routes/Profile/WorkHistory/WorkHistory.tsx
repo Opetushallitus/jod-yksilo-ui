@@ -1,18 +1,22 @@
+import type { TFunction } from 'i18next';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLoaderData } from 'react-router';
 
 import { EmptyState, MainLayout, useMediaQueries } from '@jod/design-system';
 
+import { withYksiloContext } from '@/auth';
 import { Breadcrumb, ExperienceTable, type ExperienceTableRowData } from '@/components';
 import { useModal } from '@/hooks/useModal';
 import { useSessionGuardedAction } from '@/hooks/useSessionGuardedAction';
 import EditTyonantajaModal from '@/routes/Profile/WorkHistory/modals/EditTyonantajaModal';
 import { WorkHistoryWizard } from '@/routes/Profile/WorkHistory/WorkHistoryWizard';
+import { HydrateFallback } from '@/routes/Root/HydrateFallback';
 
 import { CompetencesTour } from '../CompetencesTour';
 import { ImportDataLinkButton, ProfileNavigationList, ProfileSectionTitle } from '../components';
 import { ToolCard } from '../components/ToolCard';
+import loader from './loader';
 import AddOrEditToimenkuvaModal from './modals/AddOrEditToimenkuvaModal';
 import { Tyopaikka, getWorkHistoryTableRows } from './utils';
 
@@ -113,3 +117,9 @@ const WorkHistory = () => {
 };
 
 export default WorkHistory;
+
+export const clientLoader = withYksiloContext(loader);
+
+export { HydrateFallback };
+
+export const handle = { title: (t: TFunction) => t('profile.work-history.title') };

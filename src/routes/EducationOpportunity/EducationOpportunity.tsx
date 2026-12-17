@@ -3,10 +3,11 @@ import { useTranslation } from 'react-i18next';
 import { useLoaderData } from 'react-router';
 import { useShallow } from 'zustand/shallow';
 
-import { Button, useMediaQueries } from '@jod/design-system';
+import { Button } from '@jod/design-system';
 import { JodOpenInNew } from '@jod/design-system/icons';
 
 import opintopolkuLogo from '@/../assets/opintopolku.svg';
+import { withYksiloContext } from '@/auth';
 import { CompareCompetencesTable } from '@/components/CompareTable/CompareCompetencesTable';
 import { CounselingCard } from '@/components/CounselingCard/CounselingCard';
 import { EducationJakaumaList } from '@/components/JakaumaList/JakaumaList';
@@ -15,6 +16,7 @@ import { RateContent } from '@/components/RateContent/RateContent';
 import { RelatedOpportunities } from '@/components/RelatedOpportunities/RelatedOpportunities';
 import { useEnvironment } from '@/hooks/useEnvironment';
 import type { LoaderData } from '@/routes/EducationOpportunity/loader';
+import { HydrateFallback } from '@/routes/Root/HydrateFallback';
 import type { JakaumaKey } from '@/routes/types';
 import { useIsLoggedIn } from '@/stores/useSessionManagerStore';
 import { useToolStore } from '@/stores/useToolStore';
@@ -22,6 +24,8 @@ import { getLocalizedText, normalizeMultilineText } from '@/utils';
 import { isFeatureEnabled } from '@/utils/features';
 import { getLinkTo } from '@/utils/routeUtils';
 
+import loadClientData from './loader';
+import { loader as serverLoader } from './loader.server';
 import { OpintopolkuKoulutusList } from './OpintopolkuKoulutusList';
 import { getDurationText } from './utils';
 
@@ -35,12 +39,11 @@ const sortJakaumatByOrderRank = (a: JakaumaKey, b: JakaumaKey) => {
   return ra - rb;
 };
 
-const EducationOpportunity = () => {
+const EducationOpportunityContent = () => {
   const { jakaumat, koulutusmahdollisuus, osaamiset, profiiliKiinnostuksetUris, kohtaantoOpportunities } =
     useLoaderData<LoaderData>();
   const isLoggedIn = useIsLoggedIn();
   const { kuvaus, kesto, koulutukset, aktiivinen } = koulutusmahdollisuus;
-  const { sm, lg } = useMediaQueries();
   const {
     t,
     i18n: { language },
@@ -64,7 +67,7 @@ const EducationOpportunity = () => {
     [osaamiset, kartoitetutKiinnostuksetUris, profiiliKiinnostuksetUris, koulutusmahdollisuus.jakaumat],
   );
 
-  const title = getLocalizedText(koulutusmahdollisuus.otsikko);
+  const title = getLocalizedText(koulutusmahdollisuus.otsikko, language);
   const opintopolkuUrl = React.useMemo(
     () =>
       new URL(encodeURI(`https://${isPrd ? 'opintopolku.fi' : 'testiopintopolku.fi'}/konfo/${language}/haku/${title}`))
@@ -72,7 +75,7 @@ const EducationOpportunity = () => {
     [language, title, isPrd],
   );
 
-  const durationText = getDurationText(kesto);
+  const durationText = getDurationText(kesto, t);
 
   const sections: OpportunityDetailsSection[] = [
     {
@@ -81,7 +84,7 @@ const EducationOpportunity = () => {
       showDivider: false,
       content: (
         <p className="font-arial text-body-md whitespace-pre-line">
-          {normalizeMultilineText(getLocalizedText(kuvaus))}
+          {normalizeMultilineText(getLocalizedText(kuvaus, language))}
         </p>
       ),
     },
@@ -102,12 +105,12 @@ const EducationOpportunity = () => {
         <div className="flex grow flex-col gap-6">
           <span className="font-arial">{t('education-opportunity.competences.description')}</span>
           <CompareCompetencesTable rows={competencesTableData} mode="kiinnostus" />
-          {!lg && (
+          <div className="lg:hidden">
             <RateContent
               variant={koulutusmahdollisuus.tyyppi === 'TUTKINTO' ? 'tutkinto' : 'koulutusmahdollisuus'}
               area="Koulutusmahdollisuus"
             />
-          )}
+          </div>
         </div>
       ),
     },
@@ -115,7 +118,7 @@ const EducationOpportunity = () => {
       navTitle: t('education-opportunity.education-characteristics'),
       showNavTitle: false,
       showInDevOnly: false,
-      showDivider: sm,
+      showDivider: false,
       content: (
         <div className="flex w-full flex-col">
           <div
@@ -135,11 +138,10 @@ const EducationOpportunity = () => {
                 ))}
             </div>
           </div>
-          {!lg && (
-            <div className="mb-9">
-              <CounselingCard />
-            </div>
-          )}
+          <div className="mb-9 lg:hidden">
+            <CounselingCard />
+          </div>
+          <div className="hidden border-b border-border-gray sm:block" />
         </div>
       ),
     },
@@ -197,4 +199,14 @@ const EducationOpportunity = () => {
   );
 };
 
+// The server has no content for an unknown, inactive or failed id; the client loader then loads the page as it always did.
+const EducationOpportunity = () =>
+  useLoaderData<LoaderData | null>() ? <EducationOpportunityContent /> : <HydrateFallback />;
+
 export default EducationOpportunity;
+
+export const clientLoader = Object.assign(withYksiloContext(loadClientData, false), { hydrate: true as const });
+
+export const loader = serverLoader;
+
+export const handle = { type: 'educationOpportunity' };
