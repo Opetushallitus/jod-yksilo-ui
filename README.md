@@ -42,6 +42,24 @@ Other notable `.npmrc` settings:
 
 Dependencies in `package.json` use **exact versions** (no semver ranges) so installs are reproducible and match the lockfile.
 
+## Server-side rendering
+
+The public pages are rendered per request by an AWS Lambda (React Router framework mode, `ssr: true`), so that crawlers
+get the content without running JavaScript. The entry is `server/lambda.ts`.
+
+- **The server always renders anonymously.** It never reads cookies, request headers or the query string (the cv
+  `?token=` must stay in the browser) and never sets cookies. The signed-in view appears after hydration.
+- **The first client render must equal the server HTML.** Read browser-only values with `useSyncExternalStore` and switch
+  layouts with CSS instead of `useMediaQueries`.
+- **Never use the `i18n` singleton** in components: concurrent requests share it. Use the `useTranslation` instance.
+- **Routes.** Client-only routes (profile, tool, search, cv) export `HydrateFallback`, so the server renders an empty
+  `main`. Opportunity routes have a server `loader` and must not export `HydrateFallback`.
+- **Errors are never cached.** An API failure or timeout is a 503 without `Cache-Control`.
+- **Outbound calls** (the opportunity API, `features.json`, the sitemap and the texts) go to the site at `SITE_URL`.
+- **Deploy** keeps the previous release's assets, so open tabs and a rollback keep working.
+- **Locally**, `npm run dev` renders on the server too, with `SITE_URL` defaulting to the dev server itself, so the
+  server-rendered pages reach the backend through its proxy.
+
 ## Running backend locally
 
 See instructions in [JOD Yksilö backend repository](https://github.com/Opetushallitus/jod-yksilo) and [Wiki page](https://wiki.eduuni.fi/pages/viewpage.action?pageId=488735698).
@@ -84,8 +102,10 @@ npm run test:e2e -- --ui   # watch and debug the tests in the Playwright UI
 ```
 
 - The tests use port 8280, so that they never reuse a development server on port 8080 that proxies to a real backend.
-- Locally the tests start `vite dev` (or reuse one running on port 8280); in CI they run against `vite preview` of the
-  build.
+- Locally the tests start `react-router dev` (or reuse one running on port 8280); in CI they run against `vite preview`
+  of the build.
+- The server-rendered pages call `e2e/siteStub.ts` on port 8281 instead of the real site. A server you start yourself on
+  port 8280 needs `SITE_URL=http://localhost:8281`.
 - By default the tests run on Chrome only (desktop and mobile), in CI on the bundled Chromium, to keep the runs fast.
 - A request the fake does not handle fails the test, so a new API call needs a handler in `e2e/backend.ts`.
 - The opportunity suggestions and the competence recognition are faked with predictable rules, so the tests check the

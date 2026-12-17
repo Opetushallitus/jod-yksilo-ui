@@ -1,36 +1,25 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import i18n from '@/i18n/config';
 
-import loader from './loader';
+import { clientMiddleware } from './loader';
 
-describe('loader', () => {
+const run = (lng: string) =>
+  clientMiddleware[0](
+    { params: { lng }, request: new Request('http://localhost/yksilo/sv'), context: {} } as never,
+    vi.fn(),
+  );
+
+describe('clientMiddleware', () => {
+  afterEach(() => i18n.changeLanguage('fi'));
+
   it('should change the language if it is different from the current language', async () => {
-    const spyChangeLanguage = vi.spyOn(i18n, 'changeLanguage');
-    vi.spyOn(globalThis, 'fetch').mockImplementation(() =>
-      Promise.resolve({
-        ok: true,
-        json: () => Promise.resolve({}),
-      } as Response),
-    );
+    await run('sv');
 
-    await loader({
-      context: {
-        csrf: {
-          token: 'dummyToken',
-          headerName: 'X-CSRF-Token',
-          parameterName: '_csrf',
-        },
-        toiminnot: [],
-      },
-      request: {} as Request,
-      params: {
-        lng: 'sv',
-      },
-      url: new URL('http://localhost'),
-      pattern: '',
-    });
+    expect(i18n.language).toBe('sv');
+  });
 
-    expect(spyChangeLanguage).toHaveBeenCalledWith('sv');
+  it('should redirect an unsupported language to the default language', async () => {
+    await expect(run('xx')).rejects.toMatchObject({ status: 302 });
   });
 });

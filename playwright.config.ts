@@ -11,6 +11,7 @@ if (process.argv.some((arg) => arg.startsWith('--project'))) {
 }
 const allBrowsers = !!process.env.E2E_ALL_BROWSERS;
 const port = 8280;
+const siteStubPort = 8281;
 
 // https://playwright.dev/docs/test-configuration
 export default defineConfig({
@@ -57,9 +58,17 @@ export default defineConfig({
       use: { ...devices['Pixel 7'] },
     },
   ].filter((project) => allBrowsers || defaultProjects.has(project.name)),
-  webServer: {
-    command: isCI ? `vite preview --port ${port} --strictPort` : `vite dev --port ${port} --strictPort`,
-    url: `http://localhost:${port}/yksilo/`,
-    reuseExistingServer: !isCI,
-  },
+  webServer: [
+    {
+      command: `node e2e/siteStub.ts ${siteStubPort}`,
+      url: `http://localhost:${siteStubPort}/yksilo/config/features.json`,
+      reuseExistingServer: !isCI,
+    },
+    {
+      command: isCI ? `vite preview --port ${port} --strictPort` : `react-router dev --port ${port} --strictPort`,
+      url: `http://localhost:${port}/yksilo/fi`,
+      reuseExistingServer: !isCI,
+      env: { SITE_URL: `http://localhost:${siteStubPort}` },
+    },
+  ],
 });

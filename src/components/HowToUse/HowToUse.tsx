@@ -2,15 +2,7 @@ import { TFunction } from 'i18next';
 import React from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import {
-  LogoRgbEn,
-  LogoRgbFi,
-  LogoRgbSv,
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-  useMediaQueries,
-} from '@jod/design-system';
+import { LogoRgbEn, LogoRgbFi, LogoRgbSv, Tooltip, TooltipContent, TooltipTrigger } from '@jod/design-system';
 import { JodInfo, JodOpenInNew } from '@jod/design-system/icons';
 
 import { AnchorLink } from '../AnchorLink/AnchorLink';
@@ -23,16 +15,15 @@ import {
   LogoTyomarkkinatoriSv,
 } from '../Logos';
 
-const BlueArrows = () => {
-  const { sm } = useMediaQueries();
-  return sm ? (
+const BlueArrows = () => (
+  <>
     <svg
       width="396"
       height="71"
       viewBox="0 0 396 71"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      className="mx-5"
+      className="mx-5 hidden sm:block"
       aria-hidden
     >
       <g clipPath="url(#clip0_24362_51224)">
@@ -49,14 +40,13 @@ const BlueArrows = () => {
         </clipPath>
       </defs>
     </svg>
-  ) : (
     <svg
       width="274"
       height="72"
       viewBox="0 0 274 72"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      className="mx-5"
+      className="mx-5 sm:hidden"
       aria-hidden
     >
       <path d="M150.285 99.5664C150.285 53.0664 113.785 68.5664 132.351 26.5664" stroke="#85C4EC" strokeWidth="15" />
@@ -66,13 +56,20 @@ const BlueArrows = () => {
       <path d="M267 79.6719C250.5 41.6719 196.261 67.6719 179.261 29.1719" stroke="#ADD8F2" strokeWidth="15" />
       <path d="M165.844 33.1271L189.332 22.0242L167.972 7.23284L165.844 33.1271Z" stroke="#ADD8F2" strokeWidth="8" />
     </svg>
-  );
-};
+  </>
+);
 
-const GrayArrows = () => {
-  const { sm } = useMediaQueries();
-  return sm ? (
-    <svg width="214" height="70" viewBox="0 0 214 70" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden>
+const GrayArrows = () => (
+  <>
+    <svg
+      width="214"
+      height="70"
+      viewBox="0 0 214 70"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className="hidden sm:block"
+      aria-hidden
+    >
       <g clipPath="url(#clip0_24368_26783)">
         <path d="M5.49913 91C1.49921 27 87.1589 75.5 87.1592 22" stroke="#CCCCCC" strokeWidth="15" />
         <path
@@ -95,8 +92,15 @@ const GrayArrows = () => {
         </clipPath>
       </defs>
     </svg>
-  ) : (
-    <svg width="203" height="70" viewBox="0 0 203 70" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden>
+    <svg
+      width="203"
+      height="70"
+      viewBox="0 0 203 70"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className="sm:hidden"
+      aria-hidden
+    >
       <path d="M7.66069 91.3281C3.66078 27.3281 75.6605 75.8281 75.6608 22.3281" stroke="#CCCCCC" strokeWidth="15" />
       <path
         d="M88.1001 32.9587L63.2373 25.4204L82.1974 7.65655L88.1001 32.9587Z"
@@ -112,8 +116,8 @@ const GrayArrows = () => {
         strokeWidth="8"
       />
     </svg>
-  );
-};
+  </>
+);
 
 const getLocalizedLogos = (language: string, t: TFunction) => {
   const opintopolkuProps = {

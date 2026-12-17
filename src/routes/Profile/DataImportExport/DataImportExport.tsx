@@ -1,13 +1,20 @@
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 
 import { MainLayout, useMediaQueries } from '@jod/design-system';
 
+import { withYksiloContext } from '@/auth';
 import { Breadcrumb } from '@/components';
+import { HydrateFallback } from '@/routes/Root/HydrateFallback';
 import { useHasToiminto } from '@/stores/useSessionManagerStore';
 import { isFeatureEnabled } from '@/utils/features';
 
-import { ShareLinkSection, TmtImportExport, CvImport, KoskiImport } from '.';
 import { Divider, ProfileNavigationList, ProfileSectionTitle } from '../components';
+import CvImport from './CvImport/CvImport';
+import KoskiImport from './KoskiImport/KoskiImport';
+import loader from './loader';
+import ShareLinkSection from './ShareLinkSection/ShareLinkSection';
+import TmtImportExport from './TmtImportExport/TmtImportExport';
 
 const DataImportExport = () => {
   const { t } = useTranslation();
@@ -64,3 +71,9 @@ const DataImportExport = () => {
 };
 
 export default DataImportExport;
+
+export const clientLoader = withYksiloContext(loader);
+
+export { HydrateFallback };
+
+export const handle = { title: (t: TFunction) => t('profile.data-import-export.title') };

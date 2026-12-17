@@ -777,6 +777,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/mahdollisuudet/aktiiviset': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get the active työmahdollisuudet and koulutusmahdollisuudet
+     * @description Returns every active opportunity. An opportunity has the same id in every language.
+     */
+    get: operations['mahdollisuudetAktiivisetFindActive'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/mahdollisuudet/haku': {
     parameters: {
       query?: never;
@@ -3424,6 +3444,26 @@ export interface operations {
         kieli?: 'fi' | 'sv' | 'en';
         teksti: string;
       };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['MahdollisuusDto'][];
+        };
+      };
+    };
+  };
+  mahdollisuudetAktiivisetFindActive: {
+    parameters: {
+      query?: never;
       header?: never;
       path?: never;
       cookie?: never;

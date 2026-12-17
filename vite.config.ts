@@ -2,9 +2,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { reactRouter } from '@react-router/dev/vite';
 import tailwindcss from '@tailwindcss/vite';
-import react from '@vitejs/plugin-react';
-import { defineConfig, searchForWorkspaceRoot } from 'vite';
+import { type Connect, defineConfig, searchForWorkspaceRoot } from 'vite';
 import { imagetools, type Picture as ImagetoolsPicture } from 'vite-imagetools';
 import { configDefaults } from 'vitest/config';
 
@@ -19,14 +19,21 @@ const imagePresets: Record<string, Record<string, string>> = {
   bg: { format: 'avif;webp;jpg', w: '1440', as: 'picture' },
 };
 
+const serveFeaturesJson: Connect.NextHandleFunction = (_, res) => {
+  const featuresPath = join(process.cwd(), 'config', 'features.json');
+  res.setHeader('Content-Type', 'application/json');
+  res.end(readFileSync(featuresPath, 'utf-8'));
+};
+
 // The target API base URL
 const target = process.env.API_BASE_URL ?? 'http://localhost:9080';
 
 // https://vitejs.dev/config/
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   base: '/yksilo/',
   plugins: [
-    react(),
+    // The React Router plugin must not run under Vitest.
+    !process.env.VITEST && reactRouter(),
     tailwindcss(),
     imagetools({
       defaultDirectives: (url) => new URLSearchParams(imagePresets[url.searchParams.get('preset') ?? ''] ?? {}),
@@ -43,15 +50,20 @@ export default defineConfig({
         },
       }),
     }),
+    !process.env.VITEST && {
+      name: 'default-site-url',
+      configureServer(server) {
+        // The server-rendered pages then reach the API and features.json through this dev server.
+        process.env.SITE_URL ??= `http://localhost:${server.config.server.port}`;
+      },
+    },
     {
       name: 'serve-features-json',
       configureServer(server) {
-        server.middlewares.use('/yksilo/config/features.json', (_, res) => {
-          const featuresPath = join(process.cwd(), 'config', 'features.json');
-          const content = readFileSync(featuresPath, 'utf-8');
-          res.setHeader('Content-Type', 'application/json');
-          res.end(content);
-        });
+        server.middlewares.use('/yksilo/config/features.json', serveFeaturesJson);
+      },
+      configurePreviewServer(server) {
+        server.middlewares.use('/yksilo/config/features.json', serveFeaturesJson);
       },
     },
     {
@@ -85,37 +97,48 @@ export default defineConfig({
       },
     },
   ],
-  build: {
-    rolldownOptions: {
-      output: {
-        codeSplitting: {
-          groups: [
-            // React must sit in its own chunk: it changes rarely and everything depends on it.
-            {
-              name: 'react-vendor',
-              test: /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/,
-              priority: 40,
+  environments: {
+    // The Lambda bundle inlines every dependency because the zip has no `node_modules`; the dev server needs them external.
+    ...(command === 'build' && {
+      ssr: {
+        build: { rolldownOptions: { input: 'server/lambda.ts' } },
+        resolve: { noExternal: true },
+      },
+    }),
+    client: {
+      build: {
+        rolldownOptions: {
+          output: {
+            codeSplitting: {
+              groups: [
+                // React must sit in its own chunk: it changes rarely and everything depends on it.
+                {
+                  name: 'react-vendor',
+                  test: /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/,
+                  priority: 40,
+                },
+                // The shared UI machinery pulled in by the design system.
+                {
+                  name: 'ui-vendor',
+                  test: /[\\/]node_modules[\\/](@headlessui|@ark-ui|@floating-ui|@zag-js|@react-aria|@tanstack|@internationalized|motion|framer-motion|focus-trap|focus-trap-react|tabbable)[\\/]/,
+                  priority: 30,
+                },
+                // The design system itself. Matches both the installed package and a
+                // `npm link`ed checkout, whose module ids are real paths.
+                {
+                  name: 'design-system',
+                  test: /(?:[\\/]node_modules[\\/]@jod[\\/]design-system[\\/]|[\\/]jod-design-system[\\/]dist[\\/])/,
+                  priority: 20,
+                },
+                {
+                  name: 'vendor',
+                  test: /[\\/]node_modules[\\/]/,
+                  priority: 10,
+                  minSize: 20_000,
+                },
+              ],
             },
-            // The shared UI machinery pulled in by the design system.
-            {
-              name: 'ui-vendor',
-              test: /[\\/]node_modules[\\/](@headlessui|@ark-ui|@floating-ui|@zag-js|@react-aria|@tanstack|@internationalized|motion|framer-motion|focus-trap|focus-trap-react|tabbable)[\\/]/,
-              priority: 30,
-            },
-            // The design system itself. Matches both the installed package and a
-            // `npm link`ed checkout, whose module ids are real paths.
-            {
-              name: 'design-system',
-              test: /(?:[\\/]node_modules[\\/]@jod[\\/]design-system[\\/]|[\\/]jod-design-system[\\/]dist[\\/])/,
-              priority: 20,
-            },
-            {
-              name: 'vendor',
-              test: /[\\/]node_modules[\\/]/,
-              priority: 10,
-              minSize: 20_000,
-            },
-          ],
+          },
         },
       },
     },
@@ -198,11 +221,6 @@ export default defineConfig({
         target,
         xfwd: true,
       },
-      '/yksilo/config/features.json': {
-        target: 'http://localhost:8080',
-        changeOrigin: true,
-        rewrite: () => '/config/features.json',
-      },
       '/urataidot': {
         target: 'http://localhost:5173',
         xfwd: true,
@@ -223,4 +241,4 @@ export default defineConfig({
       },
     },
   },
-});
+}));
