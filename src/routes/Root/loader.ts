@@ -1,18 +1,25 @@
-import { LoaderFunction, replace } from 'react-router';
+import { type ClientLoaderFunction, type MiddlewareFunction, replace } from 'react-router';
 
-import i18n, { defaultLang, LangCode, supportedLanguageCodes } from '@/i18n/config';
-import { YksiloLoaderContext } from '@/stores/useSessionManagerStore';
+import { withYksiloContext } from '@/auth';
+import i18n, { defaultLang, type LangCode, supportedLanguageCodes } from '@/i18n/config';
 
-export default (async ({ params: { lng }, context }) => {
-  // Redirect if the language is not supported
-  if (lng && !supportedLanguageCodes.includes(lng as LangCode)) {
-    return replace(`/${defaultLang}`);
-  }
+export const clientMiddleware: MiddlewareFunction[] = [
+  async ({ params: { lng } }, next) => {
+    if (!supportedLanguageCodes.includes(lng as LangCode)) {
+      throw replace(`/${defaultLang}`);
+    }
 
-  // Change language if it is different from the current language
-  if (lng && lng !== i18n.language && supportedLanguageCodes.includes(lng as LangCode)) {
-    await i18n.changeLanguage(lng);
-  }
+    // Change language if it is different from the current language
+    if (lng !== i18n.language) {
+      await i18n.changeLanguage(lng);
+    }
 
-  return context;
-}) satisfies LoaderFunction<YksiloLoaderContext>;
+    return next();
+  },
+];
+
+// The server renders without a user, so the session is read in the browser after hydration.
+export const clientLoader = Object.assign(
+  withYksiloContext(({ context }) => context, false) satisfies ClientLoaderFunction,
+  { hydrate: true as const },
+);

@@ -28,7 +28,7 @@ describe('useLocalizedRoutes', () => {
   });
 
   it('should generate localized path with language in root', () => {
-    (useMatches as Mock).mockReturnValue([{ id: 'root' }, { id: '1-1' }]);
+    (useMatches as Mock).mockReturnValue([{ id: 'lng' }, { id: '1-1' }]);
     (useParams as Mock).mockReturnValue({});
     (useTranslation as Mock).mockReturnValue({
       t: (key: string, { lng }: { lng: string }) => `${key}-${lng}`,
@@ -42,7 +42,7 @@ describe('useLocalizedRoutes', () => {
   });
 
   it('should replace path parameters with translations', () => {
-    (useMatches as Mock).mockReturnValue([{ id: 'root' }, { id: '{slugs.profile.index}|${lng}' }]);
+    (useMatches as Mock).mockReturnValue([{ id: 'lng' }, { id: '{slugs.profile.index}|${lng}' }]);
     (useParams as Mock).mockReturnValue({});
     (useTranslation as Mock).mockReturnValue({
       t: (key: string, { lng }: { lng: string }) => `${key}-${lng}`,
@@ -57,7 +57,7 @@ describe('useLocalizedRoutes', () => {
 
   it('should handle multiple path segments', () => {
     (useMatches as Mock).mockReturnValue([
-      { id: 'root' },
+      { id: 'lng' },
       { id: '{slugs.job-opportunity.index}/:id|${lng}' },
       { id: '{slugs.job-opportunity.overview}|${lng}' },
     ]);

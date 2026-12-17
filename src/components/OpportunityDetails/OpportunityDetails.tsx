@@ -3,14 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router';
 import { useShallow } from 'zustand/shallow';
 
-import {
-  ActionButton,
-  MainLayout,
-  type MenuSection,
-  PageNavigation,
-  ScrollHeading,
-  useMediaQueries,
-} from '@jod/design-system';
+import { ActionButton, MainLayout, type MenuSection, PageNavigation, ScrollHeading } from '@jod/design-system';
 import { JodPrint, JodShare } from '@jod/design-system/icons';
 
 import type { components } from '@/api/schema';
@@ -68,8 +61,7 @@ const OpportunityDetails = ({
     t,
     i18n: { language },
   } = useTranslation();
-  const title = getLocalizedText(data?.otsikko);
-  const { lg } = useMediaQueries();
+  const title = getLocalizedText(data?.otsikko, language);
   const { isSuosikki, toggleSuosikki } = useToolStore(
     useShallow((state) => ({
       isSuosikki: state.suosikit?.some((suosikki) => suosikki.kohdeId === data?.id),
@@ -174,24 +166,20 @@ const OpportunityDetails = ({
               testId="opportunity-details-share-button"
             />
 
-            {!!globalThis.print && (
-              <ActionButton
-                label={t('common:print')}
-                aria-haspopup="dialog"
-                icon={<JodPrint className="text-accent" />}
-                onClick={doPrint}
-                className="bg-bg-gray-2"
-                testId="opportunity-details-print-button"
-              />
-            )}
+            <ActionButton
+              label={t('common:print')}
+              aria-haspopup="dialog"
+              icon={<JodPrint className="text-accent" />}
+              onClick={doPrint}
+              className="bg-bg-gray-2"
+              testId="opportunity-details-print-button"
+            />
           </div>
         </div>
 
-        {!lg && (
-          <div className="mb-8">
-            <PageNavigation menuSection={menuSection} activeIndicator="dot" collapsed />
-          </div>
-        )}
+        <div className="mb-8 lg:hidden">
+          <PageNavigation menuSection={menuSection} activeIndicator="dot" collapsed />
+        </div>
         {/* Sections */}
         {!!data &&
           sections.filter(filterDevSections).map((section) => (

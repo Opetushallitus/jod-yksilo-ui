@@ -3,11 +3,12 @@ import { Trans, useTranslation } from 'react-i18next';
 import { Link, useLoaderData } from 'react-router';
 import { useShallow } from 'zustand/shallow';
 
-import { Button, useMediaQueries } from '@jod/design-system';
+import { Button } from '@jod/design-system';
 import { JodOpenInNew } from '@jod/design-system/icons';
 
 import tmtLogo from '@/../assets/tyomarkkinatori.svg';
 import { components } from '@/api/schema';
+import { withYksiloContext } from '@/auth';
 import { AiInfo } from '@/components/AiInfo/AiInfo';
 import { CompareCompetencesTable } from '@/components/CompareTable/CompareCompetencesTable';
 import { CounselingCard } from '@/components/CounselingCard/CounselingCard';
@@ -17,6 +18,7 @@ import { RateContent } from '@/components/RateContent/RateContent';
 import { RelatedOpportunities } from '@/components/RelatedOpportunities/RelatedOpportunities';
 import { NOT_AVAILABLE_LABEL } from '@/constants';
 import Suomi from '@/routes/JobOpportunity/Suomi.tsx';
+import { HydrateFallback } from '@/routes/Root/HydrateFallback';
 import { useIsLoggedIn } from '@/stores/useSessionManagerStore';
 import { useToolStore } from '@/stores/useToolStore';
 import { getLocalizedText, getTranslation, hashString, normalizeMultilineText } from '@/utils';
@@ -24,7 +26,9 @@ import { getEducationCodesetValues } from '@/utils/codes/codes.ts';
 import { getEmploymentOutlookLabel } from '@/utils/employmentOutlook';
 import { getLinkTo } from '@/utils/routeUtils';
 
+import loadClientData from './loader';
 import type { LoaderData } from './loader';
+import { loader as serverLoader } from './loader.server';
 
 interface Koulutusala {
   title: string;
@@ -103,12 +107,11 @@ const getKoulutusAsteetTemporaryFix = async (
   return [...grouped.values()];
 };
 
-const JobOpportunity = () => {
+const JobOpportunityContent = () => {
   const {
     t,
     i18n: { language },
   } = useTranslation();
-  const { lg } = useMediaQueries();
   const { tyomahdollisuus, osaamiset, ammattiryhma, profiiliOsaamisetUris, kohtaantoOpportunities } =
     useLoaderData<LoaderData>();
   const isLoggedIn = useIsLoggedIn();
@@ -193,10 +196,10 @@ const JobOpportunity = () => {
   }, [tyomahdollisuus.ammattiryhma?.tyollisyysData?.koulutusasteTyollisyydet, t]);
 
   const tyomahdollisuusTehtavat =
-    getTranslation(tyomahdollisuus?.tehtavat) !== ''
-      ? getTranslation(tyomahdollisuus?.tehtavat)
+    getTranslation(tyomahdollisuus?.tehtavat, language) !== ''
+      ? getTranslation(tyomahdollisuus?.tehtavat, language)
           .split('\n')
-          .sort((a: string, b: string) => a.localeCompare(b))
+          .sort((a: string, b: string) => a.localeCompare(b, language))
       : [];
 
   const tmtUrl = React.useMemo(() => {
@@ -218,7 +221,7 @@ const JobOpportunity = () => {
       showAiInfoInTitle: true,
       content: (
         <p className="font-arial text-body-md whitespace-pre-line">
-          {normalizeMultilineText(getLocalizedText(tyomahdollisuus?.kuvaus))}
+          {normalizeMultilineText(getLocalizedText(tyomahdollisuus?.kuvaus, language))}
         </p>
       ),
     },
@@ -250,18 +253,18 @@ const JobOpportunity = () => {
         <div className="mb-9 flex grow flex-col gap-6">
           <span className="font-arial">{t('job-opportunity.competences.description')}</span>
           <CompareCompetencesTable rows={competencesTableData} />
-          {!lg && (
+          <div className="lg:hidden">
             <RateContent
               variant={tyomahdollisuus.aineisto === 'TMT' ? 'tyomahdollisuus' : 'ammatti'}
               area="Työmahdollisuus"
             />
-          )}
+          </div>
         </div>
       ),
     },
     {
       navTitle: t('job-opportunity.professional-group'),
-      titleAppendix: getLocalizedText(ammattiryhma?.nimi) || NOT_AVAILABLE_LABEL,
+      titleAppendix: getLocalizedText(ammattiryhma?.nimi, language) || NOT_AVAILABLE_LABEL,
       content: <></>,
       showDivider: false,
     },
@@ -448,11 +451,9 @@ const JobOpportunity = () => {
               <JobJakaumaList name="rikosrekisteriote" />
             </div>
           </div>
-          {!lg && (
-            <div className="mb-9">
-              <CounselingCard />
-            </div>
-          )}
+          <div className="mb-9 lg:hidden">
+            <CounselingCard />
+          </div>
         </div>
       ),
     },
@@ -507,4 +508,13 @@ const JobOpportunity = () => {
   );
 };
 
+// The server has no content for an unknown, inactive or failed id; the client loader then loads the page as it always did.
+const JobOpportunity = () => (useLoaderData<LoaderData | null>() ? <JobOpportunityContent /> : <HydrateFallback />);
+
 export default JobOpportunity;
+
+export const clientLoader = Object.assign(withYksiloContext(loadClientData, false), { hydrate: true as const });
+
+export const loader = serverLoader;
+
+export const handle = { type: 'jobOpportunity' };

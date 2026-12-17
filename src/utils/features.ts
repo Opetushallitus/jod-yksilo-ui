@@ -14,7 +14,7 @@ type Feature =
   | 'TOIMIALA_TOL2025';
 
 //Default to false
-const features: Record<Feature, boolean> = {} as Record<Feature, boolean>;
+export const features: Record<Feature, boolean> = {} as Record<Feature, boolean>;
 
 export const loadFeatures = async () => {
   try {

@@ -4,12 +4,15 @@ import { useLoaderData } from 'react-router';
 import { Button, IconHeading, MainLayout, useMediaQueries } from '@jod/design-system';
 import { JodArrowRight, JodUser } from '@jod/design-system/icons';
 
+import { withYksiloContext } from '@/auth';
 import { Breadcrumb, ExternalLink } from '@/components';
+import { HydrateFallback } from '@/routes/Root/HydrateFallback';
 import { useSessionManagerStore } from '@/stores/useSessionManagerStore';
 import { getLinkTo } from '@/utils/routeUtils';
 
 import { ProfileNavigationList } from '../components';
 import { ToolCard } from '../components/ToolCard';
+import loader from './loader';
 import type { ProfileSummary as ProfileSummaryData } from './loader';
 import { ProfileSummary } from './ProfileSummary';
 
@@ -121,3 +124,7 @@ const ProfileFront = () => {
 };
 
 export default ProfileFront;
+
+export const clientLoader = withYksiloContext(loader);
+
+export { HydrateFallback };

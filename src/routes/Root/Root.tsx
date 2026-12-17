@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, NavLink, Outlet, ScrollRestoration, useLoaderData, useLocation, useMatch } from 'react-router';
+import { Link, NavLink, Outlet, useLoaderData, useLocation, useMatch } from 'react-router';
 
 import {
   Button,
@@ -11,6 +11,7 @@ import {
   MatomoTracker,
   MenuButton,
   NavigationBar,
+  NoteStackProvider,
   pictureToImageSet,
   ServiceVariantProvider,
   SkipLink,
@@ -26,16 +27,17 @@ import { HeaderSearch } from '@/components/HeaderSearch/HeaderSearch';
 import { NavMenu } from '@/components/NavMenu/NavMenu';
 import { Toaster } from '@/components/Toaster/Toaster';
 import { useLocalizedRoutes } from '@/hooks/useLocalizedRoutes';
+import { ModalProvider } from '@/hooks/useModal/ModalProvider';
 import { useYksiloData } from '@/hooks/useYksiloData';
-import { langLabels, supportedLanguageCodes, type LangCode } from '@/i18n/config';
+import { langLabels, loadRemoteTranslations, supportedLanguageCodes, type LangCode } from '@/i18n/config';
 import { useIsLoggedIn, useSessionManagerStore } from '@/stores/useSessionManagerStore';
 import { useToolStore } from '@/stores/useToolStore';
 import { isFeatureEnabled } from '@/utils/features';
-import { getNotifications } from '@/utils/notifications';
+import { getNotifications, loadNotifications } from '@/utils/notifications';
 import { getLinkTo } from '@/utils/routeUtils';
 
-import { LogoutFormContext } from '.';
 import WelcomePathModal from '../Profile/WelcomePathModal/WelcomePathModal';
+import { LogoutFormContext } from './LogoutFormContext';
 import { useSessionManagerNotifications } from './useSessionManagerNotifications';
 
 const LanguageButtonWrapper = ({ responsive }: { responsive?: boolean }) => {
@@ -61,6 +63,21 @@ const LanguageButtonWrapper = ({ responsive }: { responsive?: boolean }) => {
   );
 };
 
+const subscribeNothing = () => () => {};
+
+const getSiteId = () => {
+  const { hostname } = globalThis.location;
+  if (hostname === 'osaamispolku.fi') {
+    return 36;
+  } else if (hostname === 'jodtestaus.fi') {
+    return 38;
+  } else {
+    return 37;
+  }
+};
+
+const getNoSiteId = () => undefined;
+
 const Root = () => {
   const { t, i18n } = useTranslation();
   const language = i18n.language;
@@ -74,17 +91,9 @@ const Root = () => {
   const isCvPage = !!useMatch(`/${language}/cv`);
 
   const data = useLoaderData();
-  const hostname = globalThis.location.hostname;
   const menuButtonRef = React.useRef<HTMLButtonElement>(null);
-  const { siteId } = React.useMemo(() => {
-    if (hostname === 'osaamispolku.fi') {
-      return { siteId: 36 };
-    } else if (hostname === 'jodtestaus.fi') {
-      return { siteId: 38 };
-    } else {
-      return { siteId: 37 };
-    }
-  }, [hostname]);
+  // The hostname is not known when the page is rendered on the server, so the tracker is rendered only after hydration.
+  const siteId = React.useSyncExternalStore(subscribeNothing, getSiteId, getNoSiteId);
 
   const isLoggedIn = useIsLoggedIn();
   const firstName = useSessionManagerStore((state) => state.user?.etunimi);
@@ -173,7 +182,23 @@ const Root = () => {
   const loginPageUrl = `/${language}/${t('slugs.profile.login')}`;
   const isProfileActive = !!useMatch(`/${language}/${t('slugs.profile.index')}/*`);
 
+  // The notifications are read from the remote translations, so they are loaded once after hydration.
+  const [notificationsLoaded, setNotificationsLoaded] = React.useState(false);
+  const notificationsRequested = React.useRef(false);
   React.useEffect(() => {
+    if (notificationsRequested.current) {
+      return;
+    }
+    notificationsRequested.current = true;
+    void loadRemoteTranslations()
+      .then(loadNotifications)
+      .finally(() => setNotificationsLoaded(true));
+  }, []);
+
+  React.useEffect(() => {
+    if (!notificationsLoaded) {
+      return;
+    }
     getNotifications().forEach((notification) => {
       addTemporaryNote(() => ({
         id: notification.id,
@@ -194,7 +219,7 @@ const Root = () => {
         isCollapsed: false,
       }));
     });
-  }, [addTemporaryNote, t, language]);
+  }, [notificationsLoaded, addTemporaryNote, t, language]);
 
   // Show a banner when the backend redirects here after a failed login,
   React.useEffect(() => {
@@ -339,8 +364,9 @@ const Root = () => {
         language={language as LangCode}
       />
       <Toaster />
-      <ScrollRestoration />
-      <MatomoTracker trackerUrl="https://analytiikka.opintopolku.fi" siteId={siteId} pathname={location.pathname} />
+      {siteId && (
+        <MatomoTracker trackerUrl="https://analytiikka.opintopolku.fi" siteId={siteId} pathname={location.pathname} />
+      )}
     </div>
   );
 };
@@ -380,4 +406,18 @@ const RootWithCookieConsentProvider = () => {
   );
 };
 
-export default RootWithCookieConsentProvider;
+const RootRoute = () => (
+  <NoteStackProvider>
+    <ModalProvider>
+      <RootWithCookieConsentProvider />
+    </ModalProvider>
+  </NoteStackProvider>
+);
+
+// The server renders without a user; the client loader reads the session after hydration.
+export const loader = () => null;
+
+export { clientLoader, clientMiddleware } from './loader';
+export { middleware } from './middleware';
+export { default as ErrorBoundary } from './ErrorBoundary';
+export default RootRoute;
