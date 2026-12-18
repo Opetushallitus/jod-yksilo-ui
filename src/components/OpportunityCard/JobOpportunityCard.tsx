@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { JodInfo } from '@jod/design-system/icons';
 
 import type { components } from '@/api/schema';
-import { NOT_AVAILABLE_LABEL } from '@/constants';
 import { getLocalizedText } from '@/utils';
 import { getEmploymentOutlookLabel } from '@/utils/employmentOutlook';
 
@@ -29,8 +28,8 @@ export const JobOpportunityCard = ({ ammattiryhmaNimet, ammattiryhma, ...rest }:
             title={t('tool.job-opportunity-is-part-of-group')}
             value={
               ammattiryhmaNimet !== undefined && ammattiryhma?.uri
-                ? getLocalizedText(ammattiryhmaNimet[ammattiryhma.uri]) || NOT_AVAILABLE_LABEL
-                : NOT_AVAILABLE_LABEL
+                ? getLocalizedText(ammattiryhmaNimet[ammattiryhma.uri]) || t('job-opportunity.missing-data')
+                : t('job-opportunity.missing-data')
             }
             icon={
               <TooltipWrapper
@@ -50,7 +49,7 @@ export const JobOpportunityCard = ({ ammattiryhmaNimet, ammattiryhma, ...rest }:
             value={
               ammattiryhma.mediaaniPalkka
                 ? `${ammattiryhma.mediaaniPalkka} ${t('tool.salary-suffix')}`
-                : NOT_AVAILABLE_LABEL
+                : t('job-opportunity.missing-data')
             }
             icon={
               <TooltipWrapper

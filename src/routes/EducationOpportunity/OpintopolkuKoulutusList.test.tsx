@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import * as opintopolkuUtils from '@/utils/opintopolku';
@@ -84,7 +84,44 @@ describe('OpintopolkuKoulutusList', () => {
 
     render(<OpintopolkuKoulutusList koulutukset={koulutukset} />);
 
-    expect(screen.getByRole('presentation')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('education-opportunity.loading-educations');
+  });
+
+  it('renders koulutukset as a labelled list with headings below the list heading', async () => {
+    vi.mocked(opintopolkuUtils.getOpintopolkuKoulutus).mockImplementation((oid: string) => {
+      return Promise.resolve(mockKoulutusData[oid as keyof typeof mockKoulutusData] || null);
+    });
+
+    const koulutukset = [{ oid: 'oid1' }, { oid: 'oid2' }];
+
+    render(<OpintopolkuKoulutusList koulutukset={koulutukset} />);
+
+    const list = await screen.findByRole('list', { name: 'education-opportunity.open-educations' });
+    await waitFor(() => {
+      expect(within(list).getAllByRole('listitem')).toHaveLength(2);
+    });
+
+    expect(
+      screen.getByRole('heading', { level: 3, name: 'education-opportunity.open-educations' }),
+    ).toBeInTheDocument();
+    expect(within(list).getAllByRole('heading', { level: 4 })).toHaveLength(2);
+    expect(screen.getByRole('status')).toHaveTextContent('');
+  });
+
+  it('moves focus to the first new koulutus after show more is clicked', async () => {
+    vi.mocked(opintopolkuUtils.getOpintopolkuKoulutus).mockImplementation(() => Promise.resolve(mockKoulutusData.oid1));
+
+    const koulutukset = Array.from({ length: 10 }, (_, i) => ({ oid: `oid${i}` }));
+
+    render(<OpintopolkuKoulutusList koulutukset={koulutukset} />);
+
+    fireEvent.click(await screen.findByRole('button', { name: /show-more/i }));
+
+    await waitFor(() => {
+      const links = within(screen.getByRole('list')).getAllByRole('link');
+      expect(links).toHaveLength(10);
+      expect(links[5]).toHaveFocus();
+    });
   });
 
   it('displays show more button when more items are available', async () => {

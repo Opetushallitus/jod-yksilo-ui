@@ -17,9 +17,9 @@ export const CounselingCard = () => {
 
   return (
     <div className="flex flex-col gap-3 rounded-lg bg-primary-2-dark p-6 text-white">
-      <h2 className="text-heading-2">{t('service-catalog.header')}</h2>
+      <h2 className="text-heading-2-mobile sm:text-heading-2">{t('service-catalog.header')}</h2>
       <div className="flex flex-col gap-6">
-        <p className="text-body-lg">{t('service-catalog.description')}</p>
+        <p className="text-body-md sm:text-body-lg">{t('service-catalog.description')}</p>
         <Button
           label={t('move-to-service')}
           iconSide="right"
