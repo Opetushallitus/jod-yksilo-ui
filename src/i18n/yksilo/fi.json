@@ -260,6 +260,7 @@
   "how-to-use": {
     "create-profile-description": "Osaamisprofiilissa voit tallentaa työ- ja koulutushistoriaasi ja kartoittaa niiden pohjalta osaamisiasi. Voit tallentaa suosikkeja, tavoitteita ja suunnitelmia. Voit tuoda tietojasi Työmarkkinatorilta ja Opintopolusta, sekä hallita samalla tietojesi käyttöä ja jakamista.",
     "create-profile-title": "Kirjaudu ja luo osaamisprofiili",
+    "cv": "Oma CV",
     "education-history": "Opintosuoritukset",
     "find-opportunities-description": "Muodostamme tekoälyn avulla yksilölliset ehdotukset sinulle sopivista mahdollisuuksista. Näytämme sinulle mahdollisuudet sen mukaan, miten hyvin ne sopivat antamiisi tietoihin.",
     "find-opportunities-disclaimer": "Huom! Tekoälyllä tuotettu sisältö saattaa sisältää virheitä.",
@@ -269,7 +270,8 @@
     "find-opportunities-without-login-title": "Löydä mahdollisuuksia kirjautumatta",
     "find-with-words-description": "Hae työ- ja koulutusmahdollisuuksia sanahaulla – esimerkiksi mahdollisuuksien nimen, kuvauksen tai osaamisten perusteella.",
     "find-with-words-title": "Etsi lisätietoa sanahaulla",
-    "job-seeker-profile": "Työnhakuprofiili"
+    "job-seeker-profile": "Työnhakuprofiili",
+    "work-and-education-history": "Työ- ja koulutushistoriasi"
   },
   "i-allow": "Sallin",
   "i-disallow": "En salli",
