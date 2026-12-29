@@ -445,8 +445,6 @@ const JobOpportunity = () => {
               />
               <AiInfo />
             </div>
-            <p className="font-arial">{t('job-opportunity.job-advertisement-characteristics-description')}</p>
-
             <div className="grid w-full grow grid-cols-2 gap-7">
               <JobJakaumaList name="tyonJatkuvuus" />
               <JobJakaumaList name="tyokieli" />
