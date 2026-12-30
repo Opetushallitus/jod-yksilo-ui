@@ -2,6 +2,8 @@ import { render, screen } from '@testing-library/react';
 import { createMemoryRouter, Outlet, RouterProvider } from 'react-router';
 import { beforeEach, describe, expect, it, Mock, vi } from 'vitest';
 
+import { ServiceVariantProvider } from '@jod/design-system';
+
 import { ModalProvider } from '@/hooks/useModal/ModalProvider';
 import { useSuosikitStore } from '@/stores/useSuosikitStore';
 
@@ -60,9 +62,11 @@ describe('Favorites', () => {
           {
             path: 'favorites',
             element: (
-              <ModalProvider>
-                <Favorites />
-              </ModalProvider>
+              <ServiceVariantProvider value="yksilo">
+                <ModalProvider>
+                  <Favorites />
+                </ModalProvider>
+              </ServiceVariantProvider>
             ),
           },
         ],
