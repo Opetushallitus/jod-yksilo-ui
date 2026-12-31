@@ -1,18 +1,22 @@
+import type { TFunction } from 'i18next';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLoaderData } from 'react-router';
 
 import { EmptyState, MainLayout, useMediaQueries } from '@jod/design-system';
 
+import { withYksiloContext } from '@/auth';
 import { Breadcrumb, ExperienceTable, type ExperienceTableRowData } from '@/components';
 import { useModal } from '@/hooks/useModal';
 import { useSessionGuardedAction } from '@/hooks/useSessionGuardedAction';
 import { EditVapaaAjanTeemaModal } from '@/routes/Profile/FreeTimeActivities/modals/EditVapaaAjanToimintoModal';
+import { HydrateFallback } from '@/routes/Root/HydrateFallback';
 
 import { CompetencesTour } from '../CompetencesTour';
 import { ImportDataLinkButton, ProfileNavigationList, ProfileSectionTitle } from '../components';
 import { ToolCard } from '../components/ToolCard';
 import { FreeTimeActivitiesWizard } from './FreeTimeActivitiesWizard';
+import loader from './loader';
 import { AddOrEditToimintoModal } from './modals/AddOrEditToimintoModal';
 import { getFreeTimeActivitiesTableRows, type VapaaAjanToiminto } from './utils';
 
@@ -111,3 +115,9 @@ const FreeTimeActivities = () => {
 };
 
 export default FreeTimeActivities;
+
+export const clientLoader = withYksiloContext(loader);
+
+export { HydrateFallback };
+
+export const handle = { title: (t: TFunction) => t('profile.free-time-activities.title') };

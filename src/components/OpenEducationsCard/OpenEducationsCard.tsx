@@ -1,7 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Button, useMediaQueries } from '@jod/design-system';
+import { Button } from '@jod/design-system';
 import { JodOpenInNew } from '@jod/design-system/icons';
 
 import opintopolkuLogo from '@/../assets/opintopolku.svg';
@@ -19,7 +19,6 @@ export const OpenEducationsCard = ({ searchTerm }: OpenEducationsCardProps) => {
     i18n: { language },
   } = useTranslation();
   const { isPrd } = useEnvironment();
-  const { sm } = useMediaQueries();
 
   const opintopolkuUrl = React.useMemo(
     () =>
@@ -33,13 +32,11 @@ export const OpenEducationsCard = ({ searchTerm }: OpenEducationsCardProps) => {
     <div className="flex flex-col gap-4 rounded-lg bg-[#3A7A10] p-6 text-white">
       <div className="flex items-start justify-between gap-4">
         <h3 className="text-heading-2-mobile sm:text-heading-2">{t('education-opportunity.opintopolku.title')}</h3>
-        {sm && (
-          <img
-            src={opintopolkuLogo}
-            alt={t('education-opportunity.opintopolku.banner-alt-text')}
-            className="mt-1 h-6 shrink-0"
-          />
-        )}
+        <img
+          src={opintopolkuLogo}
+          alt={t('education-opportunity.opintopolku.banner-alt-text')}
+          className="mt-1 hidden h-6 shrink-0 sm:block"
+        />
       </div>
       <div className="flex flex-col gap-6">
         <p className="text-body-md sm:text-body-lg">{t('education-opportunity.opintopolku.description')}</p>

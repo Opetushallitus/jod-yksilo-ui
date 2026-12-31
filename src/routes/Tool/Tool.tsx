@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useShallow } from 'zustand/shallow';
@@ -5,6 +6,7 @@ import { useShallow } from 'zustand/shallow';
 import { Button, cx, IconHeading, Spinner, useMediaQueries, useNoteStack } from '@jod/design-system';
 import { JodArrowRight, JodCompass, JodInfo, JodSettings } from '@jod/design-system/icons';
 
+import { withYksiloContext } from '@/auth';
 import { AiInfo, Breadcrumb, OpportunityCard } from '@/components';
 import { NavLinkBasedOnAuth } from '@/components/NavMenu/NavLinkBasedOnAuth';
 import { OpportunityCardSkeleton } from '@/components/OpportunityCard';
@@ -12,6 +14,7 @@ import { RateContent } from '@/components/RateContent/RateContent';
 import { TooltipWrapper } from '@/components/Tooltip/TooltipWrapper';
 import { useModal } from '@/hooks/useModal';
 import { useSessionGuardedAction } from '@/hooks/useSessionGuardedAction';
+import { HydrateFallback } from '@/routes/Root/HydrateFallback';
 import AdditionalSupport from '@/routes/Tool/AdditionalSupport';
 import { useIsLoggedIn } from '@/stores/useSessionManagerStore';
 import { useToolStore } from '@/stores/useToolStore';
@@ -22,6 +25,7 @@ import Competences from './Competences';
 import ToolAccordion from './components/ToolAccordion';
 import { useTool } from './hook/useTool';
 import Interests from './Interests';
+import loader from './loader';
 import { OnboardingTour } from './OnboardingTour';
 import ProfileImportExport from './ProfileImportExport';
 import ToolSettings from './ToolSettings';
@@ -583,3 +587,9 @@ const Tool = () => {
 };
 
 export default Tool;
+
+export const clientLoader = withYksiloContext(loader, false);
+
+export { HydrateFallback };
+
+export const handle = { title: (t: TFunction) => t('tool.title') };

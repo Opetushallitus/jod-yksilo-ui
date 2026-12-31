@@ -40,8 +40,8 @@ describe('Breadcrumb', () => {
 
   it('renders default breadcrumb when no opportunity', () => {
     (useMatches as any).mockReturnValue([
-      { id: 'root', pathname: '/fi', handle: { title: 'front-page' } },
-      { id: 'profile', pathname: '/fi/profile', handle: { title: 'profile.index' } },
+      { id: 'lng', pathname: '/fi', handle: { title: () => 'front-page' } },
+      { id: 'profile', pathname: '/fi/profile', handle: { title: () => 'profile.index' } },
     ]);
     render(<Breadcrumb />);
     expect(screen.getByTestId('ds-breadcrumb')).toHaveTextContent('front-pageprofile.index');
@@ -49,7 +49,7 @@ describe('Breadcrumb', () => {
   it('renders job opportunity breadcrumbs with "from" tool', () => {
     setHistoryState('tool');
     (useMatches as any).mockReturnValue([
-      { id: 'root', pathname: '/fi', handle: { title: 'front-page' } },
+      { id: 'lng', pathname: '/fi', handle: { title: () => 'front-page' } },
       {
         id: 'job',
         pathname: '/fi/job',
@@ -64,7 +64,7 @@ describe('Breadcrumb', () => {
   it('renders job opportunity breadcrumbs with "from" favorite', () => {
     setHistoryState('favorite');
     (useMatches as any).mockReturnValue([
-      { id: 'root', pathname: '/fi', handle: { title: 'front-page' } },
+      { id: 'lng', pathname: '/fi', handle: { title: () => 'front-page' } },
       {
         id: 'job',
         pathname: '/fi/job',
@@ -81,7 +81,7 @@ describe('Breadcrumb', () => {
   it('renders education opportunity breadcrumbs with "from" goal', () => {
     setHistoryState('goal');
     (useMatches as any).mockReturnValue([
-      { id: 'root', pathname: '/fi', handle: { title: 'front-page' } },
+      { id: 'lng', pathname: '/fi', handle: { title: () => 'front-page' } },
       {
         id: 'edu',
         pathname: '/fi/edu',
@@ -96,14 +96,14 @@ describe('Breadcrumb', () => {
   });
 
   it('renders only root when matches only root', () => {
-    (useMatches as any).mockReturnValue([{ id: 'root', pathname: '/fi', handle: { title: 'front-page' } }]);
+    (useMatches as any).mockReturnValue([{ id: 'lng', pathname: '/fi', handle: { title: () => 'front-page' } }]);
     render(<Breadcrumb />);
     expect(screen.getByTestId('ds-breadcrumb')).toHaveTextContent('front-page');
   });
 
   it('handles missing handle', () => {
     (useMatches as any).mockReturnValue([
-      { id: 'root', pathname: '/fi' },
+      { id: 'lng', pathname: '/fi' },
       { id: 'other', pathname: '/fi/other' },
     ]);
     render(<Breadcrumb />);
@@ -112,12 +112,12 @@ describe('Breadcrumb', () => {
 
   it('adds competences breadcrumb as parent for work history page', () => {
     (useMatches as any).mockReturnValue([
-      { id: 'root', pathname: '/fi', handle: { title: 'front-page' } },
-      { id: 'profile', pathname: '/fi/profile', handle: { title: 'profile.index' } },
+      { id: 'lng', pathname: '/fi', handle: { title: () => 'front-page' } },
+      { id: 'profile', pathname: '/fi/profile', handle: { title: () => 'profile.index' } },
       {
         id: '{slugs.profile.competences}/{slugs.profile.work-history}|fi',
         pathname: '/fi/profile/osaamiset/tyopaikat',
-        handle: { title: 'profile.work-history.title' },
+        handle: { title: () => 'profile.work-history.title' },
       },
     ]);
     render(<Breadcrumb />);

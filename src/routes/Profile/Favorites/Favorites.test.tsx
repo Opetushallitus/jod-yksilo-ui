@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { createMemoryRouter, Outlet, RouterProvider } from 'react-router';
 import { beforeEach, describe, expect, it, Mock, vi } from 'vitest';
 
@@ -82,15 +82,17 @@ describe('Favorites', () => {
 
   it('renders correctly', () => {
     render(<RouterProvider router={router} />);
-    expect(screen.getByText('profile.favorites.title')).toBeInTheDocument();
-    expect(screen.getByText('profile.favorites.description')).toBeInTheDocument();
-    expect(screen.getByText('profile.favorites.job-and-education-opportunities')).toBeInTheDocument();
+    const main = within(screen.getByRole('main'));
+    expect(main.getByText('profile.favorites.title')).toBeInTheDocument();
+    expect(main.getByText('profile.favorites.description')).toBeInTheDocument();
+    expect(main.getByText('profile.favorites.job-and-education-opportunities')).toBeInTheDocument();
   });
 
   it('renders opportunity cards correctly', () => {
     render(<RouterProvider router={router} />);
-    expect(screen.getByText('Job 1')).toBeInTheDocument();
-    expect(screen.getByText('Education 1')).toBeInTheDocument();
+    const main = within(screen.getByRole('main'));
+    expect(main.getByText('Job 1')).toBeInTheDocument();
+    expect(main.getByText('Education 1')).toBeInTheDocument();
   });
 
   it('hides pagination when there are no results', () => {

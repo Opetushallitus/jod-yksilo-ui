@@ -1,16 +1,20 @@
+import type { TFunction } from 'i18next';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Button, MainLayout, useMediaQueries } from '@jod/design-system';
 
+import { withYksiloContext } from '@/auth';
 import { Breadcrumb } from '@/components';
 import { useModal } from '@/hooks/useModal';
 import { useSessionGuardedAction } from '@/hooks/useSessionGuardedAction';
-import { LogoutFormContext } from '@/routes/Root';
+import { HydrateFallback } from '@/routes/Root/HydrateFallback';
+import { LogoutFormContext } from '@/routes/Root/LogoutFormContext';
 import { useToolStore } from '@/stores/useToolStore';
 
-import { PersonalDetails } from '.';
 import { Divider, ProfileNavigationList, ProfileSectionTitle, ToolCard } from '../components';
+import loader from './loader';
+import PersonalDetails from './PersonalDetails/PersonalDetails';
 
 const DownloadLink = ({ children, className }: { children: React.ReactNode; className: string }) => (
   <a href={`${import.meta.env.BASE_URL}api/profiili/yksilo/vienti`} className={className}>
@@ -103,3 +107,9 @@ const Preferences = () => {
 };
 
 export default Preferences;
+
+export const clientLoader = withYksiloContext(loader);
+
+export { HydrateFallback };
+
+export const handle = { title: (t: TFunction) => t('profile.preferences.title') };

@@ -1,8 +1,13 @@
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
+import { data, Link } from 'react-router';
 
 import { Button, IconHeading } from '@jod/design-system';
 import { JodError } from '@jod/design-system/icons';
+
+export const loader = () => data(null, { status: 404 });
+
+// Keeps client navigation off the server.
+export const clientLoader = () => null;
 
 const NoMatch = () => {
   const {

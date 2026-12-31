@@ -31,6 +31,9 @@ jobs:
       - name: Install dependencies
         run: npm ci --ignore-scripts && npm exec allow-scripts run
 
+      - name: Generate the React Router types
+        run: npx react-router typegen
+
       - name: Run Oxlint
         run: npx oxlint
 

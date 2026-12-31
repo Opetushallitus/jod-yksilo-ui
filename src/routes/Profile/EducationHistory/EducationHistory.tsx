@@ -1,14 +1,17 @@
+import type { TFunction } from 'i18next';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLoaderData } from 'react-router';
 
 import { EmptyState, MainLayout, useMediaQueries } from '@jod/design-system';
 
+import { withYksiloContext } from '@/auth';
 import { Breadcrumb, ExperienceTable, type ExperienceTableRowData } from '@/components';
 import { useModal } from '@/hooks/useModal';
 import { useSessionGuardedAction } from '@/hooks/useSessionGuardedAction';
 import { EducationHistoryWizard } from '@/routes/Profile/EducationHistory/EducationHistoryWizard';
 import EditKoulutuskokonaisuusModal from '@/routes/Profile/EducationHistory/modals/EditKoulutuskokonaisuusModal';
+import { HydrateFallback } from '@/routes/Root/HydrateFallback';
 import { useHasToiminto } from '@/stores/useSessionManagerStore';
 
 import { CompetencesTour } from '../CompetencesTour';
@@ -123,3 +126,9 @@ const EducationHistory = () => {
 };
 
 export default EducationHistory;
+
+export const clientLoader = withYksiloContext(loader);
+
+export { HydrateFallback };
+
+export const handle = { title: (t: TFunction) => t('profile.education-history.title') };

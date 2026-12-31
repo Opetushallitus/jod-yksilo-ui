@@ -1,8 +1,8 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, To } from 'react-router';
+import { Link, To, useLoaderData } from 'react-router';
 
-import { cx, HeroCard, type LinkComponent, Picture, pictureToImageSet, useMediaQueries } from '@jod/design-system';
+import { cx, HeroCard, type LinkComponent, Picture, pictureToImageSet } from '@jod/design-system';
 import { JodOpenInNew } from '@jod/design-system/icons';
 
 import palveluhakemistoBg from '@/../assets/palveluhakemisto.jpg?preset=bg';
@@ -15,6 +15,15 @@ import { NavLinkBasedOnAuth } from '@/components/NavMenu/NavLinkBasedOnAuth';
 import { useIsLoggedIn } from '@/stores/useSessionManagerStore';
 import { getLinkTo } from '@/utils/routeUtils';
 
+const heroImages = [heroSrc1, heroSrc2, heroSrc3, heroSrc4];
+
+// The hero rotates weekly; the server and the client loaders share this, so the HTML has the image the browser shows.
+const getHeroIndex = () => ({ heroIndex: Math.floor(Date.now() / (7 * 24 * 60 * 60 * 1000)) % heroImages.length });
+
+export const loader = getHeroIndex;
+
+export const clientLoader = getHeroIndex;
+
 interface ContainerProps {
   className?: string;
   children?: React.ReactNode;
@@ -26,7 +35,7 @@ const FullWidthContainer = ({ className = '', style, children }: ContainerProps 
   </div>
 );
 
-const CardContainer = ({ className = '', children, ref }: ContainerProps & { ref?: React.Ref<HTMLDivElement> }) => {
+const CardContainer = ({ className = '', children }: ContainerProps) => {
   return (
     <div
       className={cx([
@@ -35,8 +44,6 @@ const CardContainer = ({ className = '', children, ref }: ContainerProps & { ref
         'px-5',
         'sm:px-6',
         'xl:px-0',
-        'mb-6',
-        'lg:mb-8',
         'relative',
         'flex',
         'flex-col',
@@ -46,7 +53,6 @@ const CardContainer = ({ className = '', children, ref }: ContainerProps & { ref
         'lg:gap-8',
         className,
       ])}
-      ref={ref}
     >
       {children}
     </div>
@@ -69,64 +75,42 @@ const Home = () => {
     i18n: { language },
   } = useTranslation();
 
-  const { sm } = useMediaQueries();
   const isLoggedIn = useIsLoggedIn();
-  const firstCardRef = React.useRef<HTMLDivElement>(null);
 
-  React.useEffect(() => {
-    if (firstCardRef.current) {
-      const resizeObserver = new ResizeObserver((entries) => {
-        for (const entry of entries) {
-          if (entry.target.isSameNode(firstCardRef.current) && firstCardRef.current?.style) {
-            firstCardRef.current.style.marginTop = `-${(2 * entry.contentRect.height) / 3}px`;
-          }
-        }
-      });
-      resizeObserver.observe(firstCardRef.current);
-      return () => resizeObserver.disconnect();
-    }
-  }, []);
-
-  // Rotate hero image weekly
-  const heroSrc = React.useMemo(() => {
-    const heroImages = [heroSrc1, heroSrc2, heroSrc3, heroSrc4];
-    const weekNumber = Math.floor(Date.now() / (7 * 24 * 60 * 60 * 1000));
-    return heroImages[weekNumber % heroImages.length];
-  }, []);
+  const { heroIndex } = useLoaderData<typeof loader>();
 
   const toolLink = `/${language}/${t('slugs.tool.index')}`;
-
-  const heroHeight = React.useMemo(() => {
-    return window.innerHeight - 68;
-  }, []);
 
   return (
     <main role="main" className="mx-auto w-full max-w-(--breakpoint-xl) bg-white" id="jod-main" data-testid="home-page">
       <title>{t('my-competence-path')}</title>
 
-      <Picture
-        picture={heroSrc}
-        alt=""
-        role="none"
-        loading="eager"
-        fetchPriority="high"
-        sizes="1440px"
-        className="pointer-events-none w-(--breakpoint-xl) touch-none object-cover object-[72%_50%] select-none sm:h-[617px] sm:object-[71%_50%] md:object-[67%_50%] lg:object-[60%_50%] xl:object-[50%_50%]"
-        style={sm ? undefined : { height: heroHeight }}
-        testId="home-hero"
-      />
-
-      <CardContainer ref={firstCardRef} className="relative">
-        <HeroCard
-          title={t('home.hero-title')}
-          titleLevel={1}
-          titleClassName="focus:outline-0"
-          content={t('home.hero-content')}
-          backgroundColor="var(--ds-color-primary-1-dark-2)"
-          testId="home-hero-card-1"
-        />
-      </CardContainer>
-      <CardContainer>
+      {/* The card sits in a row sized to a third of its height and grows upwards, so it overlaps the hero by two thirds. */}
+      <div className="mb-6 grid grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,.33333fr)] lg:mb-8">
+        <div>
+          <Picture
+            picture={heroImages[heroIndex]}
+            alt=""
+            role="none"
+            loading="eager"
+            fetchPriority="high"
+            sizes="1440px"
+            className="pointer-events-none h-[calc(100svh-68px)] w-(--breakpoint-xl) touch-none object-cover object-[72%_50%] select-none sm:h-[617px] sm:object-[71%_50%] md:object-[67%_50%] lg:object-[60%_50%] xl:object-[50%_50%]"
+            testId="home-hero"
+          />
+        </div>
+        <CardContainer className="self-end">
+          <HeroCard
+            title={t('home.hero-title')}
+            titleLevel={1}
+            titleClassName="focus:outline-0"
+            content={t('home.hero-content')}
+            backgroundColor="var(--ds-color-primary-1-dark-2)"
+            testId="home-hero-card-1"
+          />
+        </CardContainer>
+      </div>
+      <CardContainer className="mb-6 lg:mb-8">
         <HeroCard
           buttonLabel={t('home.explore-opportunities')}
           content={t('home.card-1-content')}

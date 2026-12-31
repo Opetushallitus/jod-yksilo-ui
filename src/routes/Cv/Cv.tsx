@@ -1,5 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
+import type { LoaderFunctionArgs } from 'react-router';
 import { useLoaderData } from 'react-router';
 
 import {
@@ -18,13 +19,17 @@ import { JodArrowRight, JodInfo, JodPrint, JodUser } from '@jod/design-system/ic
 
 import { ExperienceTable, OpportunityCard } from '@/components';
 import { useArrowKeyControls } from '@/hooks/useArrowKeyControls';
+import { HydrateFallback } from '@/routes/Root/HydrateFallback';
+import NoMatch from '@/routes/Root/NoMatch';
 import { getLocalizedText, hyphenize } from '@/utils';
+import { isFeatureEnabled } from '@/utils/features';
 import { getLinkTo } from '@/utils/routeUtils';
 
 import { getTypeSlug } from '../Profile/utils';
 import { getMahdollisuusAlityyppi } from '../Tool/utils';
 import type { TypedMahdollisuus } from '../types';
 import { ContentSection } from './ContentSection';
+import loader from './loader';
 import type { CvLoaderData } from './loader';
 
 const BasicInfoDetail = ({ data, title }: { data?: string | number; title: string }) =>
@@ -456,4 +461,11 @@ const Cv = () => {
   );
 };
 
-export default Cv;
+const CvRoute = () => (isFeatureEnabled('JAKOLINKKI') ? <Cv /> : <NoMatch />);
+
+export default CvRoute;
+
+// The flag is read in the browser, so the route always exists and shows the not found page when the flag is off.
+export const clientLoader = (args: LoaderFunctionArgs) => (isFeatureEnabled('JAKOLINKKI') ? loader(args) : null);
+
+export { HydrateFallback };

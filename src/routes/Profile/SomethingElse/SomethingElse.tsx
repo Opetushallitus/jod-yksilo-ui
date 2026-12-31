@@ -1,18 +1,22 @@
+import type { TFunction } from 'i18next';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLoaderData } from 'react-router';
 
 import { Button, EmptyState, MainLayout, Tag, useMediaQueries } from '@jod/design-system';
 
+import { withYksiloContext } from '@/auth';
 import { Breadcrumb } from '@/components';
 import { useArrowKeyControls } from '@/hooks/useArrowKeyControls';
 import { useModal } from '@/hooks/useModal';
 import { useSessionGuardedAction } from '@/hooks/useSessionGuardedAction';
 import EditMuuOsaaminenModal from '@/routes/Profile/SomethingElse/EditMuuOsaaminenModal';
+import { HydrateFallback } from '@/routes/Root/HydrateFallback';
 import { getLocalizedText, sortByProperty } from '@/utils';
 
 import { ProfileNavigationList, ProfileSectionTitle } from '../components';
 import { ToolCard } from '../components/ToolCard';
+import loader from './loader';
 
 const SomethingElse = () => {
   const {
@@ -97,3 +101,9 @@ const SomethingElse = () => {
 };
 
 export default SomethingElse;
+
+export const clientLoader = withYksiloContext(loader);
+
+export { HydrateFallback };
+
+export const handle = { title: (t: TFunction) => t('profile.something-else.title') };

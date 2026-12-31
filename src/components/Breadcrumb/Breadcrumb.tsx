@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { UIMatch, useMatches } from 'react-router';
@@ -11,9 +12,15 @@ import { getLocalizedText } from '@/utils';
 import { BreadcrumbLink } from '../BreadcrumbLink/BreadcrumbLink';
 
 interface YksiloHandle {
-  title?: string;
+  title?: (t: TFunction) => string;
   type?: string;
 }
+
+const subscribeNothing = () => () => {};
+
+const getFrom = (): 'tool' | 'favorite' | 'path' | 'goal' | 'search' => globalThis.history.state?.usr?.from ?? 'tool';
+
+const getDefaultFrom = () => 'tool' as const;
 
 const useTypedMatches = () => useMatches() as UIMatch<unknown, YksiloHandle>[];
 
@@ -54,94 +61,74 @@ const injectProfileCompetencesParent = (
 };
 
 export const Breadcrumb = () => {
-  const history = globalThis.history;
   const matches = useTypedMatches();
   const {
     t,
     i18n: { language },
   } = useTranslation();
-  const [items, setItems] = React.useState<BreadcrumbItem[]>([]);
+  // The navigation state is not known when the page is rendered on the server.
+  const from = React.useSyncExternalStore(subscribeNothing, getFrom, getDefaultFrom);
 
-  React.useEffect(() => {
-    const validMatches = matches.filter((m) => m.handle?.title || m.id === 'root' || m.handle?.type);
-    const crumbs: BreadcrumbItem[] = [
-      {
-        label: t('front-page'),
-        to: `/${language}`,
-      },
-    ];
+  const validMatches = matches.filter((m) => m.handle?.title || m.id === 'lng' || m.handle?.type);
+  const opportunity = validMatches.find(
+    (item) => item.handle?.type && ['jobOpportunity', 'educationOpportunity'].includes(item.handle.type),
+  );
 
-    const opportunityIndex = validMatches.findIndex(
-      (item) => item?.handle?.type && ['jobOpportunity', 'educationOpportunity'].includes(item?.handle?.type),
-    );
-    const opportunity = opportunityIndex >= 0 ? validMatches[opportunityIndex] : null;
-
-    /**
-     * Gets the parent breadcrumbs for the opportunity based on the "from" parameter from state
-     * @returns Breadcrumb items array
-     */
-    const getOpportunityParents = () => {
-      const from: 'tool' | 'favorite' | 'path' | 'goal' | 'search' = history.state?.usr?.from ?? 'tool';
-      const profileIndex: BreadcrumbItem = {
-        label: t('profile.index'),
-        to: `/${language}/${t('slugs.profile.index')}`,
-      };
-
-      if (from === 'tool') {
-        return [{ label: t('tool.title'), to: `/${language}/${t('slugs.tool.index')}` }];
-      } else if (from === 'search') {
-        return [{ label: t('search.title'), to: `/${language}/${t('slugs.search')}` }];
-      } else if (from === 'favorite') {
-        return [
-          profileIndex,
-          {
-            label: t('profile.favorites.title'),
-            to: `/${language}/${t('slugs.profile.index')}/${t('slugs.profile.favorites')}`,
-          },
-        ];
-      } else if (from === 'goal') {
-        return [
-          profileIndex,
-          {
-            label: t('profile.my-goals.title'),
-            to: `/${language}/${t('slugs.profile.index')}/${t('slugs.profile.goals')}`,
-          },
-        ];
-      } else {
-        return [];
-      }
+  /**
+   * Gets the parent breadcrumbs for the opportunity based on the "from" parameter from state
+   * @returns Breadcrumb items array
+   */
+  const getOpportunityParents = (): BreadcrumbItem[] => {
+    const profileIndex: BreadcrumbItem = {
+      label: t('profile.index'),
+      to: `/${language}/${t('slugs.profile.index')}`,
     };
 
-    // Opportunities need some special handling
-    if (opportunity) {
-      crumbs.push(...(getOpportunityParents() || []));
-
-      if (opportunity.handle.type === 'jobOpportunity') {
-        const loaderData = opportunity.loaderData as JobOpportunityData;
-        crumbs.push({
-          label: getLocalizedText(loaderData?.tyomahdollisuus?.otsikko),
-        });
-      } else if (opportunity.handle.type === 'educationOpportunity') {
-        const loaderData = opportunity.loaderData as EducationOpportunityData;
-        crumbs.push({
-          label: getLocalizedText(loaderData?.koulutusmahdollisuus.otsikko),
-        });
-      }
-
-      setItems(crumbs);
+    if (from === 'tool') {
+      return [{ label: t('tool.title'), to: `/${language}/${t('slugs.tool.index')}` }];
+    } else if (from === 'search') {
+      return [{ label: t('search.title'), to: `/${language}/${t('slugs.search')}` }];
+    } else if (from === 'favorite') {
+      return [
+        profileIndex,
+        {
+          label: t('profile.favorites.title'),
+          to: `/${language}/${t('slugs.profile.index')}/${t('slugs.profile.favorites')}`,
+        },
+      ];
+    } else if (from === 'goal') {
+      return [
+        profileIndex,
+        {
+          label: t('profile.my-goals.title'),
+          to: `/${language}/${t('slugs.profile.index')}/${t('slugs.profile.goals')}`,
+        },
+      ];
     } else {
-      const mappedItems = validMatches.map((match) => {
-        const isRoot = match.id === 'root';
-        return {
-          label: isRoot ? t('front-page') : match.handle?.title || '',
-          to: match.pathname,
-        };
-      });
-
-      setItems(injectProfileCompetencesParent(mappedItems, language, t, validMatches));
+      return [];
     }
-    // oxlint-disable-next-line eslint-plugin-react-hooks/exhaustive-deps
-  }, [matches]);
+  };
+
+  let items: BreadcrumbItem[];
+  // Opportunities need some special handling
+  if (opportunity) {
+    const loaderData = opportunity.loaderData as JobOpportunityData & EducationOpportunityData;
+    const title =
+      opportunity.handle?.type === 'jobOpportunity'
+        ? loaderData?.tyomahdollisuus?.otsikko
+        : loaderData?.koulutusmahdollisuus?.otsikko;
+    items = [
+      { label: t('front-page'), to: `/${language}` },
+      ...getOpportunityParents(),
+      { label: getLocalizedText(title, language) },
+    ];
+  } else {
+    const mappedItems = validMatches.map((match) => ({
+      label: match.id === 'lng' ? t('front-page') : (match.handle?.title?.(t) ?? ''),
+      to: match.pathname,
+    }));
+    items = injectProfileCompetencesParent(mappedItems, language, t, validMatches);
+  }
 
   return (
     <DSBreadCrumb

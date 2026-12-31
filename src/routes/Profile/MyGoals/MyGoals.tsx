@@ -5,16 +5,19 @@ import { useNavigate } from 'react-router';
 import { Button, EmptyState, MainLayout, useMediaQueries } from '@jod/design-system';
 import { JodArrowRight } from '@jod/design-system/icons';
 
+import { withYksiloContext } from '@/auth';
 import { Breadcrumb } from '@/components';
 import { CounselingCard } from '@/components/CounselingCard/CounselingCard';
 import { useModal } from '@/hooks/useModal';
 import { useSessionGuardedAction } from '@/hooks/useSessionGuardedAction';
+import { HydrateFallback } from '@/routes/Root/HydrateFallback';
 import { useSuosikitStore } from '@/stores/useSuosikitStore';
 import { useTavoitteetStore } from '@/stores/useTavoitteetStore';
 
 import { ProfileNavigationList, ProfileSectionTitle } from '../components';
 import { ToolCard } from '../components/ToolCard';
 import GoalModal from './addGoal/GoalModal';
+import loader from './loader';
 import MyGoalsSection from './MyGoalsSection';
 
 const MyGoals = () => {
@@ -120,3 +123,7 @@ const MyGoals = () => {
 };
 
 export default MyGoals;
+
+export const clientLoader = withYksiloContext(loader);
+
+export { HydrateFallback };
